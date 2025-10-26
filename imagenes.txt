@@ -1,0 +1,19 @@
+FERRETERIA LOGO
+https://i.postimg.cc/fy0bbq93/temp-Imagetn-Q8-V5.avif
+
+QR
+https://i.postimg.cc/mZJ60pZv/temp-Image2gltk-K.avif
+
+GMAIL KEY
+mailtecnoweb@gmail.com
+nafr qvtv xdre aebf
+
+CASOS DE USO:(APROBADOS)
+CU1. Gestión de Usuarios(Administrativos, Proveedores, Clientes).
+CU2. Gestión de Productos.
+CU3. Gestión de Inventarios.
+CU4. Gestión de Deudores.
+CU5. Gestión de Pedidos.
+CU6. Gestión de Ventas - Envíos(Ubicación).
+CU7. Gestión de Pagos.
+CU8. Reportes y Estadísticas
