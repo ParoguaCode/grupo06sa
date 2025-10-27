@@ -98,6 +98,12 @@ public class Interpreter implements Runnable{
             case Token.HELP:
                 listener.help(token_event);
                 break;
+                // Guadalupe
+            case Token.MARCA:
+                listener.marca(token_event);
+                break;
+
+//---------------------------
         }
         
     }

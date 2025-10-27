@@ -9,6 +9,10 @@ public interface ITokenEventListener {
     void usuario(TokenEvent event); 
     void error(TokenEvent event);
     //agregar mas casos de uso
+// Guadalupe
+    void marca(TokenEvent event);
+//---------------------------
+
 
     void pago(TokenEvent event);
     void help(TokenEvent event);

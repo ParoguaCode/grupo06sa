@@ -48,6 +48,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     private final BPago bpago;
     private final BHelp bhelp;
 
+    private final BMarca bmarca;
+
     String[] headers2 = { "NRO", "ACCION", "COMANDO" };
     String explication = "Para Realizar una peticion debes seguir la siguiente estructura: CASO_USO ACCION [PARAMETRO1; PARAMETRO2] \n"
             + "Entre los corchetes van los parametros, cada parametro tiene que estar separado por punto y coma ademas de un espacio: [; ] ";
@@ -69,6 +71,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
 
         bpago = new BPago();
         bhelp = new BHelp();
+
+        bmarca = new BMarca();
     }
 
     public void start() {
@@ -780,6 +784,57 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
             throw new RuntimeException(e);
         } catch (IllegalArgumentException ex) {
             handleError(VALIDATION_ERROR, tokenEvent.getSender(), exceptionToListString(ex));
+        }
+    }
+
+    public void marca(TokenEvent event) {
+        try {
+            switch (event.getAction()) {
+                case Token.ADD -> {
+                    MarcaValidator.validarParametrosMarca(event.getParams());
+                    bmarca.guardar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Marca registrada correctamente");
+                }
+                case Token.GET -> {
+                    bmarca.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de marcas", DMarca.HEADERS,
+                            bmarca.listar());
+                }
+                case Token.DELETE -> {
+                    bmarca.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Marca eliminada correctamente");
+                }
+                case Token.MODIFY -> {
+                    List<String> paramsValidation = new ArrayList<>(event.getParams());
+                    paramsValidation.remove(0); // Elimina el id de la marca
+                    MarcaValidator.validarParametrosMarca(paramsValidation);
+                    bmarca.modificar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Marca modificada correctamente");
+                }
+                case Token.VER -> {
+                    bmarca.ver(event.getParams());
+                    tableNotifySuccess(event.getSender(), "Marca", DMarca.HEADERS,
+                            bmarca.ver(event.getParams()));
+                }
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso MARCA",
+                        explication, headers2, (ArrayList<String[]>) bmarca.ayuda());
+                case Token.GRAFICA -> {
+                    bmarca.listarGrafica();
+                    tableGraficaSuccess(event.getSender(), "Gráfica de Marcas - Cantidad por estado",
+                            bmarca.listarGrafica());
+                }
+            }
+
+        } catch (NumberFormatException ex) {
+            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
+        } catch (IndexOutOfBoundsException ex) {
+            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
+        } catch (SQLException ex) {
+            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        } catch (IllegalArgumentException ex) {
+            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
         }
     }
 }

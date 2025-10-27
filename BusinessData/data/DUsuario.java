@@ -135,10 +135,10 @@ public class DUsuario {
         return usuario;
     }
 
-    public boolean esAdministrativo(String correo) throws SQLException {
+    public boolean esPropietario(String correo) throws SQLException {
         boolean resp = false;
         System.out.println(correo);
-        String query = "SELECT * FROM usuarios WHERE tipo = 'Administrador' AND email=?";
+        String query = "SELECT * FROM usuarios WHERE tipo = 'Propietario' AND email=?";
         PreparedStatement statement = connection.connect().prepareStatement(query);
         statement.setString(1, correo);
         System.out.println(statement);

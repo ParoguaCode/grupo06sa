@@ -20,21 +20,53 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 ('CU1: Gestionar Usuarios', 'Ver Usuario', 'usuario ver [usuario_id]', 'usuario ver [1]'),
 ('CU1: Gestionar Usuarios', 'Reporte de Usuario', 'usuario reporte', 'usuario reporte'),
 
+-- Gestionar Marcas
+('CU9: Gestionar Marcas', 'Listar Marcas', 'marca mostrar', 'marca mostrar'),
+('CU9: Gestionar Marcas', 'Registrar Marca', 'marca agregar [nombre]', 'marca agregar [Toyota]'),
+('CU9: Gestionar Marcas', 'Editar Marca', 'marca modificar [marca_id; nombre]', 'marca modificar [1; Honda]'),
+('CU9: Gestionar Marcas', 'Eliminar Marca', 'marca eliminar [marca_id]', 'marca eliminar [1]'),
+('CU9: Gestionar Marcas', 'Ver Marca', 'marca ver [marca_id]', 'marca ver [1]'),
+('CU9: Gestionar Marcas', 'Reporte de Marca', 'marca reporte', 'marca reporte'),
+
+-- Gestionar Modelos
+('CU10: Gestionar Modelos', 'Listar Modelos', 'modelo mostrar', 'modelo mostrar'),
+('CU10: Gestionar Modelos', 'Registrar Modelo', 'modelo agregar [nombre]', 'modelo agregar [Civic]'),
+('CU10: Gestionar Modelos', 'Editar Modelo', 'modelo modificar [modelo_id; nombre]', 'modelo modificar [1; Accord]'),
+('CU10: Gestionar Modelos', 'Eliminar Modelo', 'modelo eliminar [modelo_id]', 'modelo eliminar [1]'),
+('CU10: Gestionar Modelos', 'Ver Modelo', 'modelo ver [modelo_id]', 'modelo ver [1]'),
+('CU10: Gestionar Modelos', 'Reporte de Modelo', 'modelo reporte', 'modelo reporte'),
+
+-- CU2: Gestionar Motor
+('CU2: Gestionar Motor', 'Listar Motores', 'motor mostrar', 'motor mostrar'),
+('CU2: Gestionar Motor', 'Registrar Motor', 'motor agregar [marca_id; modelo_id; numero_serie; ano; descripcion]', 'motor agregar [1; 2; XYZ9876543; 2023; Motor Toyota 2ZR-FE de 1.8L]'),
+('CU2: Gestionar Motor', 'Editar Motor', 'motor modificar [motor_id; marca_id; modelo_id; numero_serie; ano; descripcion]', 'motor modificar [1; 1; 2; XYZ9876543; 2023; Motor Toyota 2ZR-FE actualizado]'),
+('CU2: Gestionar Motor', 'Eliminar Motor', 'motor eliminar [motor_id]', 'motor eliminar [1]'),
+('CU2: Gestionar Motor', 'Ver Motor', 'motor ver [motor_id]', 'motor ver [1]'),
+('CU2: Gestionar Motor', 'Reporte de Motores', 'motor reporte', 'motor reporte'),
+
+-- CU3: Gestionar Partes
+('CU3: Gestionar Partes', 'Listar Partes', 'parte mostrar', 'parte mostrar'),
+('CU3: Gestionar Partes', 'Registrar Parte', 'parte agregar [motor_id; nombre]', 'parte agregar [1; Bomba de agua]'),
+('CU3: Gestionar Partes', 'Editar Parte', 'parte modificar [parte_id; motor_id; nombre]', 'parte modificar [1; 1; Bomba]'),
+('CU3: Gestionar Partes', 'Eliminar Parte', 'parte eliminar [parte_id]', 'parte eliminar [1]'),
+('CU3: Gestionar Partes', 'Ver Parte', 'parte ver [parte_id]', 'parte ver [1]'),
+('CU3: Gestionar Partes', 'Reporte de Partes', 'parte reporte', 'parte reporte'),
+
 -- CU2: Gestionar Productos
-('CU2: Gestionar Productos', 'Listar Productos', 'producto mostrar', 'producto mostrar'),
-('CU2: Gestionar Productos', 'Registrar Producto', 'producto agregar [proveedor_id; nombre; descripcion; precio; stock]', 'producto agregar [3; Martillo; Martillo de acero forjado; 12.50; 100]'),
-('CU2: Gestionar Productos', 'Editar Producto', 'producto modificar [producto_id; proveedor_id; nombre; descripcion; precio; stock]', 'producto modificar [1; 3; Martillo; Martillo reforzado; 13.00; 120]'),
-('CU2: Gestionar Productos', 'Eliminar Producto', 'producto eliminar [producto_id]', 'producto eliminar [1]'),
-('CU2: Gestionar Productos', 'Ver Producto', 'producto ver [producto_id]', 'producto ver [1]'),
-('CU2: Gestionar Productos', 'Reporte de Productos', 'producto reporte', 'producto reporte'),
+('CU0: Gestionar Productos', 'Listar Productos', 'producto mostrar', 'producto mostrar'),
+('CU: Gestionar Productos', 'Registrar Producto', 'producto agregar [proveedor_id; nombre; descripcion; precio; stock]', 'producto agregar [3; Martillo; Martillo de acero forjado; 12.50; 100]'),
+('CU: Gestionar Productos', 'Editar Producto', 'producto modificar [producto_id; proveedor_id; nombre; descripcion; precio; stock]', 'producto modificar [1; 3; Martillo; Martillo reforzado; 13.00; 120]'),
+('CU: Gestionar Productos', 'Eliminar Producto', 'producto eliminar [producto_id]', 'producto eliminar [1]'),
+('CU: Gestionar Productos', 'Ver Producto', 'producto ver [producto_id]', 'producto ver [1]'),
+('CU: Gestionar Productos', 'Reporte de Productos', 'producto reporte', 'producto reporte'),
 
 -- CU3: Gestionar Inventarios
-('CU3: Gestionar Inventarios', 'Listar Inventarios', 'inventario mostrar', 'inventario mostrar'),
-('CU3: Gestionar Inventarios', 'Registrar Inventario', 'inventario agregar [producto_id; cantidad; tipo_movimiento; fecha_movimiento]', 'inventario agregar [1; 10; entrada; 2024-10-01]'),
-('CU3: Gestionar Inventarios', 'Editar Inventario', 'inventario modificar [inventario_id; producto_id; cantidad; tipo_movimiento; fecha_movimiento]', 'inventario modificar [1; 1; 15; salida; 2024-10-02]'),
-('CU3: Gestionar Inventarios', 'Eliminar Inventario', 'inventario eliminar [inventario_id]', 'inventario eliminar [1]'),
-('CU3: Gestionar Inventarios', 'Ver Inventario', 'inventario ver [inventario_id]', 'inventario ver [1]'),
-('CU3: Gestionar Inventarios', 'Reporte de Inventarios', 'inventario reporte', 'inventario reporte'),
+('CU: Gestionar Inventarios', 'Listar Inventarios', 'inventario mostrar', 'inventario mostrar'),
+('CU: Gestionar Inventarios', 'Registrar Inventario', 'inventario agregar [producto_id; cantidad; tipo_movimiento; fecha_movimiento]', 'inventario agregar [1; 10; entrada; 2024-10-01]'),
+('CU: Gestionar Inventarios', 'Editar Inventario', 'inventario modificar [inventario_id; producto_id; cantidad; tipo_movimiento; fecha_movimiento]', 'inventario modificar [1; 1; 15; salida; 2024-10-02]'),
+('CU: Gestionar Inventarios', 'Eliminar Inventario', 'inventario eliminar [inventario_id]', 'inventario eliminar [1]'),
+('CU: Gestionar Inventarios', 'Ver Inventario', 'inventario ver [inventario_id]', 'inventario ver [1]'),
+('CU: Gestionar Inventarios', 'Reporte de Inventarios', 'inventario reporte', 'inventario reporte'),
 
 -- CU4: Gestionar Deudores
 ('CU4: Gestionar Deudores', 'Listar Deudores', 'deudor mostrar', 'deudor mostrar'),

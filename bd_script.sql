@@ -1,4 +1,10 @@
 -- Eliminar tablas si ya existen
+----------GUADALUPE----------------
+DROP TABLE IF EXISTS Parte CASCADE;
+DROP TABLE IF EXISTS Motor CASCADE;
+DROP TABLE IF EXISTS Modelo CASCADE;
+DROP TABLE IF EXISTS Marca CASCADE;
+--------------------------------
 DROP TABLE IF EXISTS Pagos CASCADE;
 DROP TABLE IF EXISTS Ventas CASCADE;
 DROP TABLE IF EXISTS Deudores CASCADE;
@@ -6,7 +12,7 @@ DROP TABLE IF EXISTS Inventarios CASCADE;
 DROP TABLE IF EXISTS Productos CASCADE;
 DROP TABLE IF EXISTS Usuarios CASCADE;
 DROP TABLE IF EXISTS Pedidos CASCADE;
-
+-----------------------
 -- Tabla Usuarios
 CREATE TABLE Usuarios (
                           id SERIAL PRIMARY KEY,
@@ -14,9 +20,38 @@ CREATE TABLE Usuarios (
                           email VARCHAR(100),
                           telefono VARCHAR(20),
                           direccion VARCHAR(255),
-                          tipo VARCHAR(20) CHECK (tipo IN ('administrativo', 'cliente', 'proveedor'))
+                          tipo VARCHAR(20) CHECK (tipo IN ('propietario', 'cliente', 'mecanico'))
+);
+--Tabla Marca
+CREATE TABLE Marca (
+                           id SERIAL PRIMARY KEY,
+                           nombre VARCHAR(100)
+);
+--Tala Modelo
+CREATE TABLE Modelo (
+                           id SERIAL PRIMARY KEY,
+                           nombre VARCHAR(100)
+);
+-- Tabla Motor
+CREATE TABLE Motor (
+                           id SERIAL PRIMARY KEY,
+                           marca_id INT,
+                           modelo_id INT,
+                           numero_serie VARCHAR(20),
+                           ano INT,
+                           descripcion TEXT,
+                           FOREIGN KEY (marca_id) REFERENCES Marca(id),
+                           FOREIGN KEY (modelo_id) REFERENCES Modelo(id)
+
 );
 
+-- Tabla Parte
+CREATE TABLE Parte (
+                             id SERIAL PRIMARY KEY,
+                             motor_id INT,
+                             nombre VARCHAR(20),
+                             FOREIGN KEY (motor_id) REFERENCES Motor(id)
+);
 -- Tabla Productos
 CREATE TABLE Productos (
                            id SERIAL PRIMARY KEY,
@@ -73,13 +108,55 @@ CREATE TABLE Pagos (
                        metodo_pago VARCHAR(20) CHECK (metodo_pago IN ('qr', 'tarjeta', 'efectivo', 'transferencia'))
 );
 
+
 -- Inserción de datos en la tabla Usuarios
 INSERT INTO Usuarios (nombre, email, telefono, direccion, tipo) VALUES
                                                                     ('Juan Pérez', 'juanp@example.com', '555-1234', 'Av. Libertador 123', 'cliente'),
                                                                     ('Maria Gomez', 'mariag@example.com', '555-5678', 'Calle Falsa 456', 'cliente'),
-                                                                    ('Pedro López', 'pedrol@example.com', '555-8765', 'Calle 7 789', 'proveedor'),
-                                                                    ('Lucia Martínez', 'luciam@example.com', '555-4321', 'Calle 12 321', 'administrativo'),
+                                                                    ('Pedro López', 'pedrol@example.com', '555-8765', 'Calle 7 789', 'mecanico'),
+                                                                    ('Lucia Martínez', 'luciam@example.com', '555-4321', 'Calle 12 321', 'propietario'),
                                                                     ('Andrés Torres', 'andrest@example.com', '555-2345', 'Av. Bolivar 234', 'cliente');
+--
+-- Inserción de datos en la tabla Marca de motores
+INSERT INTO Marca (nombre) VALUES
+                                   ('Toyota'),
+                                   ('Ford'),
+                                   ('Nissan'),
+                                   ('Chevrolet'),
+                                   ('BMW'),
+                                   ('Honda');
+-- Inserción de datos en la tabla Modelo de motores
+INSERT INTO Modelo (nombre) VALUES
+                                   ('1NZ-FE'),
+                                   ('2ZR-FE'),
+                                   ('L15'),
+                                   ('HR16'),
+                                   ('5S-FE'),
+                                   ('K20A');
+
+
+
+-- Inserción de datos en la tabla Motor
+INSERT INTO Motor (marca_id, modelo_id, numero_serie, ano, descripcion) VALUES
+                                                                                       (1, 1, 'ABC1234567', 2020, 'Motor Toyota 1NZ-FE de 1.5L'),
+                                                                                       (2, 2, 'DEF2345678', 2019, 'Motor Ford 2ZR-FE de 1.8L'),
+                                                                                       (3, 3, 'GHI3456789', 2021, 'Motor Nissan L15 de 1.5L'),
+                                                                                       (4, 4, 'JKL4567890', 2018, 'Motor Chevrolet HR16 de 1.6L'),
+                                                                                       (5, 5, 'MNO5678901', 2022, 'Motor BMW 5S-FE de 2.0L');
+
+-- Inserción de datos en la tabla Parte
+INSERT INTO Parte (motor_id, nombre) VALUES
+                                                                                       (1, 'Culata'),
+                                                                                       (1, 'Bloque de cilindros'),
+                                                                                       (2, 'Culata'),
+                                                                                       (2, 'Bloque de cilindros'),
+                                                                                       (3, 'Culata'),
+                                                                                       (3, 'Bloque de cilindros'),
+                                                                                       (4, 'Culata'),
+                                                                                       (4, 'Bloque de cilindros'),
+                                                                                       (5, 'Culata'),
+                                                                                       (5, 'Bloque de cilindros');
+
 
 -- Inserción de datos en la tabla Productos
 INSERT INTO Productos (proveedor_id, nombre, descripcion, precio, stock) VALUES

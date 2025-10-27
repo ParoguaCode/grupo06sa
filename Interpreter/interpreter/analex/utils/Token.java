@@ -2,6 +2,7 @@
 package interpreter.analex.utils;
 
 public class Token {
+    ;
     private int name;// si es CU, ACTION o ERROR
     private int attribute; // que tipo ya sea CU, ACTION o ERROR
     
@@ -19,13 +20,19 @@ public class Token {
     public static final int PRODUCTO = 111;
     public static final int OFERTA = 112;
     public static final int EMPRESA = 113;
+
+    public static final int MARCA = 114;
+    public static final int MODELO = 115;
+
     public static final int VENTA = 116;
+    public static final int MOTOR = 117;
+
     public static final int SERVICIO = 118;
     public static final int INVENTARIO = 119;
 
     public static final int DEUDOR = 120;
     public static final int PEDIDO = 121;
-
+    public static final int PARTE = 122;
     public static final int PAGO = 125;
     public static final int HELP = 129;
     
@@ -72,7 +79,14 @@ public class Token {
 
     public static final String LEXEME_PAGO = "pago";
     public static final String LEXEME_HELP = "help";
-    
+
+    // Guadalupe
+    public static final String LEXEME_MARCA = "marca";
+    public static final String LEXEME_MODELO = "modelo";
+    public static final String LEXEME_MOTOR = "motor";
+    public static final String LEXEME_PARTE = "parte";
+//---------------------------
+
     //ajustar de acuerdo a sus acciones con valores en string
     //Titulos de las acciones generales en string
     public static final String LEXEME_ADD = "agregar";
@@ -214,6 +228,11 @@ public class Token {
                 return LEXEME_PAGO;
             case HELP:
                 return LEXEME_HELP;
+// Guadalupe
+            case MARCA:
+                return LEXEME_MARCA;
+
+//---------------------------
 
             //ACCION
             case ADD:
@@ -289,7 +308,11 @@ public class Token {
                 return PAGO;
             case LEXEME_HELP:
                 return HELP;
-               
+            // Guadalupe
+            case LEXEME_MARCA:
+                return MARCA;
+
+//---------------------------
             //ACTION    
             case LEXEME_ADD:
                 return ADD;

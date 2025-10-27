@@ -16,7 +16,7 @@ public class HtmlBuilder {
     private static final String BODY_OPEN = "<body>";
     private static final String BODY_CLOSE = "</body>";
 
-    private static final String LOGO = "https://i.postimg.cc/fy0bbq93/temp-Imagetn-Q8-V5.avif";
+    private static final String LOGO = "https://i.ibb.co/NdF8pmpk/Torner-a-Rectificaciones-2.png";
     private static final String QR_CODE = "https://i.ibb.co/RHTys7W/Whats-App-Image-2024-10-18-at-17-15-37.jpg";
 
     public static String generateTableHelp(String title, String explanation, String[] headers, List<String[]> data) {
