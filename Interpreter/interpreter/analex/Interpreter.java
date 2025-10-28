@@ -107,6 +107,10 @@ public class Interpreter implements Runnable{
                 break;
             case Token.MOTOR:
                 listener.motor(token_event);
+                break;
+            case Token.PARTE:
+                listener.parte(token_event);
+                break;
 //---------------------------
         }
         

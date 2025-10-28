@@ -51,6 +51,9 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     private final BMarca bmarca;
     private final BModelo bmodelo;
     private final BMotor bmotor;
+    private final BParte bparte;
+    private final ParteValidator parteValidator;
+
 
     String[] headers2 = { "NRO", "ACCION", "COMANDO" };
     String explication = "Para Realizar una peticion debes seguir la siguiente estructura: CASO_USO ACCION [PARAMETRO1; PARAMETRO2] \n"
@@ -77,6 +80,9 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         bmarca = new BMarca();
         bmodelo = new BModelo();
         bmotor =  new BMotor();
+        bparte = new BParte();
+        parteValidator = new ParteValidator();
+
     }
 
     public void start() {
@@ -923,9 +929,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                 case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso MOTOR",
                         explication, headers2, (ArrayList<String[]>) bmotor.ayuda());
                 case Token.GRAFICA -> {
-                    bmotor.listarGrafica();
-                    tableGraficaSuccess(event.getSender(), "Gráfica de Motores - Cantidad por estado",
-                            bmotor.listarGrafica());
+                    ArrayList<String[]> datosGrafica = bmotor.listarGrafica();
+                    tableGraficaSuccess(event.getSender(), "Gráfica de Motores - Cantidad por Marca y Modelo", datosGrafica);
                 }
             }
 
@@ -938,6 +943,56 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         } catch (ParseException e) {
             throw new RuntimeException(e);
         } catch (IllegalArgumentException ex) {
+            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
+        }
+    }
+    public void parte(TokenEvent event) {
+        try {
+            switch (event.getAction()) {
+                case Token.ADD -> {
+                    parteValidator.validarParametrosParte(event.getParams());
+                    bparte.guardar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Parte registrada correctamente");
+                }
+                case Token.GET -> {
+                    bparte.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de partes", DParte.HEADERS,
+                            bparte.listar());
+                }
+                case Token.DELETE -> {
+                    bparte.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Parte eliminada correctamente");
+                }
+                case Token.MODIFY -> {
+                    List<String> paramsValidation = new ArrayList<>(event.getParams());
+                    paramsValidation.remove(0); // Elimina el id de la parte
+                    parteValidator.validarParametrosParte(paramsValidation);
+                    bparte.modificar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Parte modificada correctamente");
+                }
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso PARTE",
+                        explication, headers2, (ArrayList<String[]>) bparte.ayuda());
+                case Token.GRAFICA -> {
+                    bparte.listarGrafica();
+                    tableGraficaSuccess(event.getSender(), "Gráfica de Partes",
+                            bparte.listarGrafica());
+                }
+                case Token.VER -> {
+                    bparte.ver(event.getParams());
+                    tableNotifySuccess(event.getSender(), "Parte", DParte.HEADERS,
+                            bparte.ver(event.getParams()));
+                }
+            }
+
+        } catch (NumberFormatException ex) {
+            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
+        } catch (SQLException exes) {
+            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
+        } catch (IndexOutOfBoundsException ex) {
+            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
+        }/* catch (ParseException ex) {
+            Logger.getLogger(MailApplication.class.getName()).log(Level.SEVERE, null, ex);
+        }*/ catch (IllegalArgumentException ex) {
             handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
         }
     }

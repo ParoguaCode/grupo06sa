@@ -13,7 +13,8 @@ public interface ITokenEventListener {
     void marca(TokenEvent event);
     void modelo(TokenEvent event);
     void motor(TokenEvent event);
-//---------------------------
+    void parte(TokenEvent event);
+    //---------------------------
 
 
     void pago(TokenEvent event);

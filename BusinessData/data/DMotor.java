@@ -105,36 +105,6 @@ public class DMotor {
         return motores;
     }
 
-
-    public ArrayList<String[]> listarGrafica() {
-        ArrayList<String[]> motores = new ArrayList<>();
-        try {
-            String query = """
-                    SELECT
-                          m.nombre AS marca,
-                          mo.nombre AS modelo,
-                            COUNT(mt.id) AS cantidad_motores
-                    FROM marca m
-                    JOIN modelo mo ON m.id = mo.marca_id
-                    JOIN motor mt ON mo.id = mt.modelo_id
-                    GROUP BY m.nombre, mo.nombre
-                    """;
-
-            PreparedStatement ps = connection.connect().prepareStatement(query);
-            ResultSet set = ps.executeQuery();
-            while(set.next()) {
-                motores.add(new String[] {
-                        set.getString("marca"),
-                        set.getString("modelo"),
-                        set.getString("cantidad_motores")
-                });
-            }
-        } catch (SQLException ex) {
-            Logger.getLogger(DMotor.class.getName()).log(Level.SEVERE, null, ex);
-        }
-        return motores;
-    }
-
     public String[] ver(int id) {
         String[] motor = null;
         try {
@@ -169,7 +139,48 @@ public class DMotor {
         ayudas.add(new String[]{String.valueOf(6), "Ver Comandos CU: MOTOR", " motor ayuda"});
         return ayudas;
     }
+    public ArrayList<String[]> listarGrafica() {
+        ArrayList<String[]> motores = new ArrayList<>();
+        java.sql.Connection conn = null;
+        PreparedStatement ps = null;
+        ResultSet set = null;
 
+        try {
+            String query = """
+                SELECT
+                    ma.nombre AS marca,
+                    mo.nombre AS modelo,
+                    COUNT(mt.id) AS cantidad_motores
+                FROM motor mt
+                JOIN marca ma ON mt.marca_id = ma.id
+                JOIN modelo mo ON mt.modelo_id = mo.id
+                GROUP BY ma.nombre, mo.nombre
+                ORDER BY cantidad_motores DESC
+                """;
+
+            conn = connection.connect();
+            ps = conn.prepareStatement(query);
+            set = ps.executeQuery();
+
+            while(set.next()) {
+                String descripcion = set.getString("marca") + " " + set.getString("modelo");
+                String cantidad = set.getString("cantidad_motores");
+
+                motores.add(new String[] {descripcion, cantidad});
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(DMotor.class.getName()).log(Level.SEVERE, "Error en listarGrafica", ex);
+        } finally {
+            try {
+                if (set != null) set.close();
+                if (ps != null) ps.close();
+                if (conn != null) conn.close();
+            } catch (SQLException ex) {
+                Logger.getLogger(DMotor.class.getName()).log(Level.SEVERE, "Error al cerrar recursos", ex);
+            }
+        }
+        return motores;
+    }
     public void desconectar() {
         connection.closeConnection();
     }
