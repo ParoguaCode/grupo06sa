@@ -49,6 +49,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     private final BHelp bhelp;
 
     private final BMarca bmarca;
+    private final BModelo bmodelo;
+    private final BMotor bmotor;
 
     String[] headers2 = { "NRO", "ACCION", "COMANDO" };
     String explication = "Para Realizar una peticion debes seguir la siguiente estructura: CASO_USO ACCION [PARAMETRO1; PARAMETRO2] \n"
@@ -73,6 +75,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         bhelp = new BHelp();
 
         bmarca = new BMarca();
+        bmodelo = new BModelo();
+        bmotor =  new BMotor();
     }
 
     public void start() {
@@ -822,6 +826,106 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                     bmarca.listarGrafica();
                     tableGraficaSuccess(event.getSender(), "Gráfica de Marcas - Cantidad por estado",
                             bmarca.listarGrafica());
+                }
+            }
+
+        } catch (NumberFormatException ex) {
+            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
+        } catch (IndexOutOfBoundsException ex) {
+            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
+        } catch (SQLException ex) {
+            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        } catch (IllegalArgumentException ex) {
+            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
+        }
+    }
+    public void modelo(TokenEvent event) {
+        try {
+            switch (event.getAction()) {
+                case Token.ADD -> {
+                    ModeloValidator.validarParametrosModelo(event.getParams());
+                    bmodelo.guardar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Modelo registrado correctamente");
+                }
+                case Token.GET -> {
+                    bmodelo.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de modelos", DModelo.HEADERS,
+                            bmodelo.listar());
+                }
+                case Token.DELETE -> {
+                    bmodelo.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Modelo eliminado correctamente");
+                }
+                case Token.MODIFY -> {
+                    List<String> paramsValidation = new ArrayList<>(event.getParams());
+                    paramsValidation.remove(0);
+                    ModeloValidator.validarParametrosModelo(paramsValidation);
+                    bmodelo.modificar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Modelo modificado correctamente");
+                }
+                case Token.VER -> {
+                    bmodelo.ver(event.getParams());
+                    tableNotifySuccess(event.getSender(), "Modelo", DModelo.HEADERS,
+                            bmodelo.ver(event.getParams()));
+                }
+                case Token.GRAFICA -> {
+                    bmodelo.listarGrafica();
+                    tableGraficaSuccess(event.getSender(), "Gráfica de Modelos - Ingresos por cada modelo",
+                            bmodelo.listarGrafica());
+                }
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso MODELO",
+                        explication, headers2, (ArrayList<String[]>) bmodelo.ayuda());
+            }
+
+        } catch (NumberFormatException ex) {
+            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
+        } catch (SQLException exes) {
+            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
+        } catch (ParseException ex) {
+            Logger.getLogger(MailApplication.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (IndexOutOfBoundsException ex) {
+            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
+        } catch (IllegalArgumentException ex) {
+            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
+        }
+    }
+    public void motor(TokenEvent event) {
+        try {
+            switch (event.getAction()) {
+                case Token.ADD -> {
+                    MotorValidator.validarParametrosMotor(event.getParams());
+                    bmotor.guardar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Motor registrado correctamente");
+                }
+                case Token.GET -> {
+                    bmotor.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de motores", DMotor.HEADERS,
+                            bmotor.listar());
+                }
+                case Token.DELETE -> {
+                    bmotor.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Motor eliminado correctamente");
+                }
+                case Token.MODIFY -> {
+                    List<String> paramsValidation = new ArrayList<>(event.getParams());
+                    paramsValidation.remove(0); // Elimina el id del motor
+                    MotorValidator.validarParametrosMotor(paramsValidation);
+                    bmotor.modificar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Motor modificado correctamente");
+                }
+                case Token.VER -> {
+                    bmotor.ver(event.getParams());
+                    tableNotifySuccess(event.getSender(), "Motor", DMotor.HEADERS,
+                            bmotor.ver(event.getParams()));
+                }
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso MOTOR",
+                        explication, headers2, (ArrayList<String[]>) bmotor.ayuda());
+                case Token.GRAFICA -> {
+                    bmotor.listarGrafica();
+                    tableGraficaSuccess(event.getSender(), "Gráfica de Motores - Cantidad por estado",
+                            bmotor.listarGrafica());
                 }
             }
 

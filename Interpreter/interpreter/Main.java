@@ -199,6 +199,17 @@ public class Main {
             public  void marca(TokenEvent tokenEvent){
 
             }
+
+            @Override
+            public  void modelo(TokenEvent tokenEvent){
+
+            }
+
+            @Override
+            public void motor(TokenEvent tokenEvent){
+
+            }
+
         });
 
 

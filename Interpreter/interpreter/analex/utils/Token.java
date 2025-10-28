@@ -231,6 +231,12 @@ public class Token {
 // Guadalupe
             case MARCA:
                 return LEXEME_MARCA;
+            case MODELO:
+                return LEXEME_MODELO;
+            case MOTOR:
+                return LEXEME_MOTOR;
+            case PARTE:
+                return LEXEME_PARTE;
 
 //---------------------------
 
@@ -311,7 +317,12 @@ public class Token {
             // Guadalupe
             case LEXEME_MARCA:
                 return MARCA;
-
+            case LEXEME_MODELO:
+                return MODELO;
+            case LEXEME_MOTOR:
+                return MOTOR;
+            case LEXEME_PARTE:
+                return PARTE;
 //---------------------------
             //ACTION    
             case LEXEME_ADD:

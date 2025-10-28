@@ -1,0 +1,177 @@
+package data;
+
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.text.ParseException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.logging.Logger;
+import java.util.logging.Level;
+
+import io.github.cdimascio.dotenv.Dotenv;
+import postgresqlconnection.SqlConnection;
+
+public class DMotor {
+    Dotenv dotenv = Dotenv.configure().load();
+    String dbUser = dotenv.get("DB_USER");
+    String dbPassword = dotenv.get("DB_PASSWORD");
+    String dbHost = dotenv.get("DB_HOST");
+    String dbPort = dotenv.get("DB_PORT");
+    String dbName = dotenv.get("DB_NAME");
+
+    public static final String[] HEADERS
+            = {"Id", "marca_id","modelo_id","numero_serie", "ano", "descripcion"};
+
+    private final SqlConnection connection;
+
+    public DMotor() {
+        connection = new SqlConnection(dbUser, dbPassword, dbHost, dbPort, dbName);
+    }
+
+    public void guardar(int marcaId, int modeloId, String numeroSerie, int ano, String descripcion) throws SQLException , ParseException {
+      try {
+          String query = "INSERT INTO motor (marca_id, modelo_id, numero_serie, ano, descripcion) VALUES (?, ?, ?, ?, ?)";
+          PreparedStatement ps = connection.connect().prepareStatement(query);
+          ps.setInt(1, marcaId);
+          ps.setInt(2, modeloId);
+          ps.setString(3, numeroSerie);
+          ps.setInt(4, ano);
+          ps.setString(5, descripcion);
+
+          if (ps.executeUpdate() == 0) {
+              System.err.println("Class DMotor.java dice: "
+                      + "Ocurrio un error al insertar un motor guardar()");
+              throw new SQLException("No se insertó ninguna fila al guardar motor");
+          }
+      }
+        catch (SQLException ex) {
+            Logger.getLogger(DMotor.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    public void modificar(int id, int marca_id, int modelo_id, String numero_serie, int ano, String descripcion){
+        try {
+            String query = "UPDATE motor SET marca_id=?, modelo_id=?, numero_serie=?, ano=?, descripcion=?"
+                    + " WHERE id=?";
+            PreparedStatement ps = connection.connect().prepareStatement(query);
+            ps.setInt(1, marca_id);
+            ps.setInt(2, modelo_id);
+            ps.setString(3, numero_serie);
+            ps.setInt(4, ano);
+            ps.setString(5, descripcion);
+            ps.setInt(6, id);
+            if(ps.executeUpdate() == 0) {
+                System.err.println("Class DMotor.java dice: "
+                        + "Ocurrio un error al modificar un motor modificar()");
+                throw new SQLException();
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(DMotor.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    public void eliminar(int id) {
+        try {
+            String query = "DELETE FROM motor WHERE id=?";
+            PreparedStatement ps = connection.connect().prepareStatement(query);
+            ps.setInt(1, id);
+            if(ps.executeUpdate() == 0) {
+                System.err.println("Class DMotor.java dice: "
+                        + "Ocurrio un error al eliminar un motor eliminar()");
+                throw new SQLException();
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(DMotor.class.getName()).log(Level.SEVERE, null, ex);
+        }
+    }
+
+    public List<String[]> listar() {
+        List<String[]> motores = new ArrayList<>();
+        try {
+            String query = "SELECT * FROM motor";
+            PreparedStatement ps = connection.connect().prepareStatement(query);
+            ResultSet set = ps.executeQuery();
+            while (set.next()) {
+                String[] motor = new String[HEADERS.length];
+                for (int i = 0; i < HEADERS.length; i++) {
+                    motor[i] = set.getString(HEADERS[i]);
+                }
+                motores.add(motor);
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(DMotor.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return motores;
+    }
+
+
+    public ArrayList<String[]> listarGrafica() {
+        ArrayList<String[]> motores = new ArrayList<>();
+        try {
+            String query = """
+                    SELECT
+                          m.nombre AS marca,
+                          mo.nombre AS modelo,
+                            COUNT(mt.id) AS cantidad_motores
+                    FROM marca m
+                    JOIN modelo mo ON m.id = mo.marca_id
+                    JOIN motor mt ON mo.id = mt.modelo_id
+                    GROUP BY m.nombre, mo.nombre
+                    """;
+
+            PreparedStatement ps = connection.connect().prepareStatement(query);
+            ResultSet set = ps.executeQuery();
+            while(set.next()) {
+                motores.add(new String[] {
+                        set.getString("marca"),
+                        set.getString("modelo"),
+                        set.getString("cantidad_motores")
+                });
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(DMotor.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return motores;
+    }
+
+    public String[] ver(int id) {
+        String[] motor = null;
+        try {
+            String query = "SELECT * FROM motor WHERE id=?";
+            PreparedStatement ps = connection.connect().prepareStatement(query);
+            ps.setInt(1, id);
+
+            ResultSet set = ps.executeQuery();
+            if(set.next()) {
+                motor = new String[] {
+                        set.getString("id"),
+                        set.getString("marca_id"),
+                        set.getString("modelo_id"),
+                        set.getString("numero_serie"),
+                        set.getString("ano"),
+                        set.getString("descripcion")
+                };
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(DMotor.class.getName()).log(Level.SEVERE, null, ex);
+        }
+        return motor;
+    }
+
+    public List<String[]> ayuda() {
+        List<String[]> ayudas = new ArrayList<>();
+        ayudas.add(new String[]{String.valueOf(1), "Registrar MOTOR", " motor agregar [marca_id; modelo_id; numero_serie; ano; descripcion]"});
+        ayudas.add(new String[]{String.valueOf(2), "Editar MOTOR", " motor modificar [motor_id; marca_id; modelo_id; numero_serie; ano; descripcion]"});
+        ayudas.add(new String[]{String.valueOf(3), "Eliminar MOTOR", " motor eliminar [motor_id]"});
+        ayudas.add(new String[]{String.valueOf(4), "Ver MOTOR", " motor ver [motor_id]"});
+        ayudas.add(new String[]{String.valueOf(5), "Mostrar MOTORES", " motor mostrar"});
+        ayudas.add(new String[]{String.valueOf(6), "Ver Comandos CU: MOTOR", " motor ayuda"});
+        return ayudas;
+    }
+
+    public void desconectar() {
+        connection.closeConnection();
+    }
+
+}

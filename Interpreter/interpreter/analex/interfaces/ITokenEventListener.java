@@ -11,6 +11,8 @@ public interface ITokenEventListener {
     //agregar mas casos de uso
 // Guadalupe
     void marca(TokenEvent event);
+    void modelo(TokenEvent event);
+    void motor(TokenEvent event);
 //---------------------------
 
 
