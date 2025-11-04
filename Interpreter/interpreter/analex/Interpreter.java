@@ -127,6 +127,7 @@ public class Interpreter implements Runnable{
     @Override
     public void run() {
         try {
+            System.out.println("[Interpreter] Comando recibido: '" + command + "'");
             analex = new Analex(command);
         } catch (UnsupportedEncodingException ex) {
             Logger.getLogger(Interpreter.class.getName()).log(Level.SEVERE, null, ex);
@@ -145,12 +146,15 @@ public class Interpreter implements Runnable{
             switch (token.getName()) {
                 case Token.CU:
                     token_command.setName(token.getAttribute());// id del CU
+                    System.out.println("[Interpreter] Token CU: " + token.getAttribute());
                     break;
                 case Token.ACTION:
                     token_command.setAction(token.getAttribute());// id de la accion
+                    System.out.println("[Interpreter] Token ACTION: " + token.getAttribute());
                     break;
                 case Token.PARAMS:
                     token_command.addParams(token.getAttribute());// la posicion del parametro en el tsp
+                    System.out.println("[Interpreter] Token PARAMS: " + token.getAttribute());
                     break;
                 default:
                     break;
@@ -159,12 +163,14 @@ public class Interpreter implements Runnable{
         }
         
         if(token.getName() == Token.END){
+            System.out.println("[Interpreter] Análisis exitoso del comando: " + command);
             try {
                 filterEvent(token_command);// se analizo el comando con exito
             } catch (SQLException | ParseException e) {
                 throw new RuntimeException(e);
             }
         } else if(token.getName() == Token.ERROR){
+            System.out.println("[Interpreter] ERROR detectado: " + analex.lexeme());
             tokenError(token, analex.lexeme()); // se produjo un error en el analisis
         }
         

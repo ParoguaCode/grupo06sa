@@ -151,7 +151,7 @@ public class Analex {
                         ac = ac + c;
                         cinta.forward();
                         status = 1;
-                    }else if(isSpace(c) || isBeginParams(c)){
+                    }else if(isSpace(c) || isBeginParams(c) || c == EOF){
                         status = 2;
                     }else{
                         ac = "" + c;
@@ -161,6 +161,7 @@ public class Analex {
 
                 case 2:
                     R = new Token(ac);
+                    System.out.println("[Analex] Creando token con lexema: '" + ac + "' -> Token name: " + R.getName() + ", attribute: " + R.getAttribute());
                     return;
                     
                 case 33:
