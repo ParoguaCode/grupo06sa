@@ -213,6 +213,14 @@ public class Main {
             public void parte(TokenEvent tokenEvent){
 
             }
+            @Override
+            public void incidencia(TokenEvent tokenEvent){
+
+            }
+            @Override
+            public void ordentrabajo(TokenEvent tokenEvent){
+
+            }
         });
 
 

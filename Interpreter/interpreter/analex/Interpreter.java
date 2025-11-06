@@ -111,6 +111,12 @@ public class Interpreter implements Runnable{
             case Token.PARTE:
                 listener.parte(token_event);
                 break;
+            case Token.INCIDENCIA:
+                listener.incidencia(token_event);
+                break;
+            case Token.ORDENTRABAJO:
+                listener.ordentrabajo(token_event);
+                break;
 //---------------------------
         }
         

@@ -1,17 +1,21 @@
 -- Eliminar tablas si ya existen
 ----------GUADALUPE----------------
+DROP TABLE IF EXISTS Deudores CASCADE;
+DROP TABLE IF EXISTS Inventarios CASCADE;
+DROP TABLE IF EXISTS Productos CASCADE;
+DROP TABLE IF EXISTS Pedidos CASCADE;
+DROP TABLE IF EXISTS Ventas CASCADE;
+DROP TABLE IF EXISTS Pagos CASCADE;
+DROP TABLE IF EXISTS Usuarios CASCADE;
+DROP TABLE IF EXISTS Servicio CASCADE;
+DROP TABLE IF EXISTS Incidencia CASCADE;
+DROP TABLE IF EXISTS OrdenTrabajo CASCADE;
 DROP TABLE IF EXISTS Parte CASCADE;
 DROP TABLE IF EXISTS Motor CASCADE;
 DROP TABLE IF EXISTS Modelo CASCADE;
 DROP TABLE IF EXISTS Marca CASCADE;
 --------------------------------
-DROP TABLE IF EXISTS Pagos CASCADE;
-DROP TABLE IF EXISTS Ventas CASCADE;
-DROP TABLE IF EXISTS Deudores CASCADE;
-DROP TABLE IF EXISTS Inventarios CASCADE;
-DROP TABLE IF EXISTS Productos CASCADE;
-DROP TABLE IF EXISTS Usuarios CASCADE;
-DROP TABLE IF EXISTS Pedidos CASCADE;
+
 -----------------------
 -- Tabla Usuarios
 CREATE TABLE Usuarios (
@@ -51,63 +55,38 @@ CREATE TABLE Parte (
                              motor_id INT,
                              nombre VARCHAR(20),
                              FOREIGN KEY (motor_id) REFERENCES Motor(id)
-);
--- Tabla Productos
-CREATE TABLE Productos (
-                           id SERIAL PRIMARY KEY,
-                           proveedor_id INT,
-                           nombre VARCHAR(100),
-                           descripcion TEXT,
-                           precio NUMERIC(10, 2),
-                           stock INT
-);
 
--- Tabla Inventarios
-CREATE TABLE Inventarios (
-                             id SERIAL PRIMARY KEY,
-                             producto_id INT,
-                             cantidad INT,
-                             tipo_movimiento VARCHAR(20),
-                             fecha_movimiento VARCHAR(10),
-                             FOREIGN KEY (producto_id) REFERENCES Productos(id)
 );
-
--- Tabla Deudores
-CREATE TABLE Deudores (
-                          id SERIAL PRIMARY KEY,
-                          usuario_id INT REFERENCES Usuarios(id),
-                          deuda NUMERIC(10, 2),
-                          fecha_deuda VARCHAR(10)
+CREATE TABLE OrdenTrabajo (
+    id SERIAL PRIMARY KEY,
+    cliente_id INT NOT NULL,
+    mecanico_id INT NOT NULL,
+    estado VARCHAR(20) NOT NULL CHECK (estado IN ('pendiente', 'en_progreso', 'terminado', 'cancelado')),
+    fecha_inicio DATE NOT NULL DEFAULT CURRENT_DATE,
+    fecha_fin DATE,
+    descripcion TEXT,
+    total DECIMAL(10,2) NOT NULL DEFAULT 0,
+    FOREIGN KEY (cliente_id) REFERENCES Usuarios(id),
+    FOREIGN KEY (mecanico_id) REFERENCES Usuarios(id)
 );
-
--- Tabla Pedidos
-CREATE TABLE Pedidos (
-                         id SERIAL PRIMARY KEY,
-                         usuario_id INT REFERENCES Usuarios(id),
-                         producto_id INT REFERENCES Productos(id),
-                         cantidad INT,
-                         fecha_pedido VARCHAR(10),
-                         estado VARCHAR(50) -- (pendiente, completado, cancelado)
+CREATE TABLE Servicio (
+    id SERIAL PRIMARY KEY,
+    motor_id INT NOT NULL,
+    orden_trabajo_id INT NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    descripcion TEXT NOT NULL,
+    costo DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (motor_id) REFERENCES Motor(id),
+    FOREIGN KEY (orden_trabajo_id) REFERENCES OrdenTrabajo(id)
 );
-
--- Tabla Ventas
-CREATE TABLE Ventas (
-                        id SERIAL PRIMARY KEY,
-                        pedido_id INT REFERENCES Pedidos(id),
-                        fecha_venta VARCHAR(10),
-                        direccion_envio VARCHAR(255),
-                        monto_total NUMERIC(10, 2)
+CREATE TABLE Incidencia (
+    id SERIAL PRIMARY KEY,
+    descripcion TEXT NOT NULL,
+    fecha DATE NOT NULL,
+    estado VARCHAR(50) NOT NULL,
+    orden_trabajo_id INT,
+    FOREIGN KEY (orden_trabajo_id) REFERENCES OrdenTrabajo(id)
 );
-
--- Tabla Pagos
-CREATE TABLE Pagos (
-                       id SERIAL PRIMARY KEY,
-                       venta_id INT REFERENCES Ventas(id),
-                       monto NUMERIC(10, 2),
-                       fecha VARCHAR(10),
-                       metodo_pago VARCHAR(20) CHECK (metodo_pago IN ('qr', 'tarjeta', 'efectivo', 'transferencia'))
-);
-
 
 -- Inserción de datos en la tabla Usuarios
 INSERT INTO Usuarios (nombre, email, telefono, direccion, tipo) VALUES
@@ -157,50 +136,59 @@ INSERT INTO Parte (motor_id, nombre) VALUES
                                                                                        (5, 'Culata'),
                                                                                        (5, 'Bloque de cilindros');
 
+-- Inserción de datos en la tabla OrdenTrabajo con diferentes estados
+-- Utilizamos los usuarios previamente insertados:
+-- Clientes: Juan Pérez (id=1), Maria Gomez (id=2), Andrés Torres (id=5)
+-- Mecánicos: Pedro López (id=3)
 
--- Inserción de datos en la tabla Productos
-INSERT INTO Productos (proveedor_id, nombre, descripcion, precio, stock) VALUES
-                                                                             (3, 'Martillo', 'Martillo de acero forjado', 12.50, 100),
-                                                                             (3, 'Sierra', 'Sierra de mano para madera', 18.75, 50),
-                                                                             (3, 'Taladro', 'Taladro eléctrico de 500W', 75.00, 30),
-                                                                             (6, 'Llave inglesa', 'Llave ajustable de 10 pulgadas', 8.50, 150),
-                                                                             (6, 'Cinta métrica', 'Cinta métrica de 5 metros', 3.00, 300);
+INSERT INTO OrdenTrabajo (cliente_id, mecanico_id, estado, fecha_inicio, fecha_fin, descripcion, total) VALUES
+    -- Órdenes pendientes
+    (1, 3, 'pendiente', '2025-11-01', NULL, 'Revisión general del motor Toyota 1NZ-FE', 0.00),
+    (2, 3, 'pendiente', '2025-11-02', NULL, 'Cambio de culata en motor Ford 2ZR-FE', 0.00),
+    
+    -- Órdenes en progreso
+    (5, 3, 'en_progreso', '2025-11-01', NULL, 'Reparación de motor BMW 5S-FE', 250.00),
+    (1, 3, 'en_progreso', '2025-11-02', NULL, 'Mantenimiento preventivo motor Nissan L15', 180.00),
+    
+    -- Órdenes terminadas
+    (2, 3, 'terminado', '2025-10-25', '2025-11-01', 'Cambio de empaques motor Chevrolet HR16', 450.00),
+    (5, 3, 'terminado', '2025-10-28', '2025-11-02', 'Rectificación de cilindros motor Honda K20A', 850.00),
+    
+    -- Órdenes canceladas
+    (1, 3, 'cancelado', '2025-10-15', '2025-10-16', 'Presupuesto no aceptado por el cliente', 0.00);
 
--- Inserción de datos en la tabla Inventarios
-INSERT INTO Inventarios (producto_id, cantidad, tipo_movimiento, fecha_movimiento) VALUES
-                                                                                       (1, 10, 'entrada', '2024-10-01'),
-                                                                                       (2, 5, 'entrada', '2024-10-02'),
-                                                                                       (3, 20, 'entrada', '2024-10-03'),
-                                                                                       (4, 50, 'entrada', '2024-10-04'),
-                                                                                       (5, 30, 'entrada', '2024-10-05');
--- Inserción de datos en la tabla Deudores
-INSERT INTO Deudores (usuario_id, deuda, fecha_deuda) VALUES
-                                                          (1, 0.00, '2024-10-01'),
-                                                          (2, 0.00, '2024-10-02'),
-                                                          (3, 0.00, '2024-10-03'),
-                                                          (4, 0.00, '2024-10-04'),
-                                                          (5, 0.00, '2024-10-05');
+-- Inserción de datos en la tabla Servicio
+-- Asociamos servicios a las órdenes de trabajo creadas anteriormente
 
--- Inserción de datos en la tabla Pedidos
-INSERT INTO Pedidos (usuario_id, producto_id, cantidad, fecha_pedido, estado) VALUES
-                                                                                  (1, 1, 2, '2024-10-01', 'pendiente'),  -- Pedido de 2 martillos
-                                                                                  (2, 2, 1, '2024-10-02', 'completado'), -- Pedido de 1 sierra
-                                                                                  (1, 3, 3, '2024-10-03', 'pendiente'),  -- Pedido de 3 taladros
-                                                                                  (3, 4, 5, '2024-10-04', 'cancelado'),  -- Pedido de 5 llaves inglesas
-                                                                                  (2, 5, 4, '2024-10-05', 'completado'); -- Pedido de 4 cintas métricas
+INSERT INTO Servicio (motor_id, orden_trabajo_id, nombre, descripcion, costo) VALUES
+    -- Servicios para órdenes pendientes
+    (1, 1, 'Diagnóstico completo', 'Revisión general del sistema del motor', 80.00),
+    (2, 2, 'Reemplazo de culata', 'Incluye empaque y mano de obra', 450.00),
+    
+    -- Servicios para órdenes en progreso
+    (5, 3, 'Reparación mayor', 'Incluye piezas y mano de obra', 250.00),
+    (3, 4, 'Mantenimiento 100,000 km', 'Servicio completo preventivo', 180.00),
+    
+    -- Servicios para órdenes terminadas
+    (4, 5, 'Cambio completo de empaques', 'Incluye materiales y mano de obra', 450.00),
+    (6, 6, 'Rectificación de cilindros', 'Trabajo de precisión en los 4 cilindros', 850.00);
 
--- Inserción de datos en la tabla Ventas
-INSERT INTO Ventas (pedido_id, fecha_venta, direccion_envio, monto_total) VALUES
-                                                                              (1, '2024-10-02', 'Av. Libertador 123', 25.00), -- Pedido 1 (2 martillos a $12.50 c/u)
-                                                                              (2, '2024-10-03', 'Calle Falsa 456', 18.75),   -- Pedido 2 (1 sierra a $18.75)
-                                                                              (3, '2024-10-04', 'Calle 7 789', 225.00),      -- Pedido 3 (3 taladros a $75.00 c/u)
-                                                                              (4, '2024-10-05', 'Calle 12 321', 42.50),      -- Pedido 4 (5 llaves inglesas a $8.50 c/u)
-                                                                              (5, '2024-10-06', 'Av. Bolivar 234', 12.00);   -- Pedido 5 (4 cintas métricas a $3.00 c/u)
 
--- Inserción de datos en la tabla Pagos
-INSERT INTO Pagos (venta_id, monto, fecha, metodo_pago) VALUES
-                                                            (1, 25.00, '2024-10-02', 'efectivo'),
-                                                            (2, 18.75, '2024-10-03', 'tarjeta'),
-                                                            (3, 225.00, '2024-10-04', 'transferencia'),
-                                                            (4, 42.50, '2024-10-05', 'qr'),
-                                                            (5, 12.00, '2024-10-06', 'efectivo');
+-- Inserción de datos en la tabla Incidencia
+-- Registramos incidencias relacionadas con las órdenes de trabajo
+
+INSERT INTO Incidencia (descripcion, fecha, estado, orden_trabajo_id) VALUES
+    -- Incidencias para órdenes pendientes
+    ('Ruido anormal en el motor', '2025-11-01', 'Abierto', 1),
+    ('Pérdida de potencia', '2025-11-02', 'Abierto', 2),
+    
+    -- Incidencias para órdenes en progreso
+    ('Consumo excesivo de aceite', '2025-11-01', 'En reparación', 3),
+    ('Sobrecalentamiento', '2025-11-02', 'En reparación', 4),
+    
+    -- Incidencias para órdenes terminadas
+    ('Fuga de aceite por empaques', '2025-10-25', 'Cerrado', 5),
+    ('Baja compresión en cilindros', '2025-10-28', 'Cerrado', 6),
+    
+    -- Incidencia para orden cancelada
+    ('Presupuesto elevado', '2025-10-15', 'Cancelado', 7);

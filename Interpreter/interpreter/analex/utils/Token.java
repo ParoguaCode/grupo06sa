@@ -2,7 +2,6 @@
 package interpreter.analex.utils;
 
 public class Token {
-    ;
     private int name;// si es CU, ACTION o ERROR
     private int attribute; // que tipo ya sea CU, ACTION o ERROR
     
@@ -28,13 +27,15 @@ public class Token {
     public static final int MOTOR = 117;
 
     public static final int SERVICIO = 118;
-    public static final int INVENTARIO = 119;
+    public static final int INCIDENCIA = 119;
+    public static final int ORDENTRABAJO = 120;
+    public static final int INVENTARIO = 121;
 
-    public static final int DEUDOR = 120;
-    public static final int PEDIDO = 121;
-    public static final int PARTE = 122;
+    public static final int DEUDOR = 122;
+    public static final int PEDIDO = 123;
+    public static final int PARTE = 124;
     public static final int PAGO = 125;
-    public static final int HELP = 129;
+    public static final int HELP = 126;
     
     
     //ajustar de acuerdo a sus acciones con valores entre 200 a 299
@@ -71,7 +72,11 @@ public class Token {
     public static final String LEXEME_VENTA = "venta";
 
     public static final String LEXEME_SERVICIO = "servicio";
+    public static final String LEXEME_INCIDENCIA = "incidencia";
     public static final String LEXEME_INVENTARIO = "inventario";
+
+    // Lexema para OrdenTrabajo
+    public static final String LEXEME_ORDENTRABAJO = "ordentrabajo";
 
     public static final String LEXEME_DEUDOR = "deudor";
     public static final String LEXEME_PEDIDO = "pedido";
@@ -221,6 +226,10 @@ public class Token {
 
             case SERVICIO:
                 return LEXEME_SERVICIO;
+            case INCIDENCIA:
+                return LEXEME_INCIDENCIA;
+            case ORDENTRABAJO:
+                return LEXEME_ORDENTRABAJO;
             case INVENTARIO:
                 return LEXEME_INVENTARIO;
 
@@ -307,6 +316,10 @@ public class Token {
 
             case LEXEME_SERVICIO:
                 return SERVICIO;
+            case LEXEME_INCIDENCIA:
+                return INCIDENCIA;
+            case LEXEME_ORDENTRABAJO:
+                return ORDENTRABAJO;
             case LEXEME_INVENTARIO:
                 return INVENTARIO;
 
