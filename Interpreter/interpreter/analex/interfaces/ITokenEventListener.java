@@ -15,7 +15,9 @@ public interface ITokenEventListener {
     void motor(TokenEvent event);
     void parte(TokenEvent event);
     //---------------------------
-
+//Alex
+    void incidencia(TokenEvent event);
+    void ordentrabajo(TokenEvent event);
 
     void pago(TokenEvent event);
     void help(TokenEvent event);
@@ -31,4 +33,6 @@ public interface ITokenEventListener {
     void deudor(TokenEvent event);
 
     void pedido(TokenEvent tokenEvent);
+
+
 }

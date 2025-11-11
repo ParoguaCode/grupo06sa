@@ -42,7 +42,6 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     private final BDeudor bdeudor;
     private final BPedido bpedido;
 
-    private final BServicio bservicio;
     private final BInventario binventario;
 
     private final BPago bpago;
@@ -54,6 +53,13 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     private final BParte bparte;
     private final ParteValidator parteValidator;
 
+    private final BOrdenTrabajo bordentrabajo;
+    private final BServicio bservicio;
+    private final BIncidencia bincidencia;
+
+    private final OrdenTrabajoValidator ordentrabajoValidator;
+    private final ServicioValidator servicioValidator;
+    private final IncidenciaValidator incidenciaValidator;
 
     String[] headers2 = { "NRO", "ACCION", "COMANDO" };
     String explication = "Para Realizar una peticion debes seguir la siguiente estructura: CASO_USO ACCION [PARAMETRO1; PARAMETRO2] \n"
@@ -68,7 +74,6 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         bofertas = new BPromocion();
         bempresa = new BEmpresa();
         bventa = new BVenta();
-        bservicio = new BServicio();
         binventario = new BInventario();
 
         bdeudor = new BDeudor();
@@ -82,6 +87,14 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         bmotor =  new BMotor();
         bparte = new BParte();
         parteValidator = new ParteValidator();
+
+        bordentrabajo = new BOrdenTrabajo();
+        bservicio = new BServicio();
+        bincidencia = new BIncidencia();
+
+        ordentrabajoValidator = new OrdenTrabajoValidator();
+        servicioValidator = new ServicioValidator();
+        incidenciaValidator = new IncidenciaValidator();
 
     }
 
@@ -378,6 +391,7 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     }
 
     ProductoValidator ProductoValidator = new ProductoValidator(); // Crear instancia de ProductoValidator
+
     @Override
     public void producto(TokenEvent event) {
         try {
@@ -429,6 +443,127 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
             handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
         }
 
+    }
+    @Override
+    public void incidencia(TokenEvent event) {
+        try {
+            switch (event.getAction()) {
+                case Token.ADD -> {
+                    IncidenciaValidator.validarParametrosIncidencia(event.getParams());
+                    bincidencia.guardar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Incidencia registrada correctamente.");
+                }
+                case Token.MODIFY -> {
+                    List<String> paramsValidation = new ArrayList<>(event.getParams());
+                    paramsValidation.removeFirst();
+                    IncidenciaValidator.validarParametrosIncidencia(paramsValidation);
+                    bincidencia.modificar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Incidencia modificada correctamente.");
+                }
+                case Token.DELETE -> {
+                    bincidencia.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Incidencia eliminada correctamente.");
+                }
+                case Token.GET -> {
+                    bincidencia.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de incidencias", DIncidencia.HEADERS,
+                            bincidencia.listar());
+                }
+                case Token.VER -> {
+                    bincidencia.ver(event.getParams());
+                    tableNotifySuccess(event.getSender(), "Incidencia", DIncidencia.HEADERS,
+                            bincidencia.ver(event.getParams()));
+                }
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(),
+                        "Comandos para INCIDENCIAS DE TALLER", explication, headers2,
+                        (ArrayList<String[]>) bincidencia.ayuda());
+            }
+        } catch (NumberFormatException ex) {
+            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
+        } catch (SQLException exes) {
+            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
+        } catch (IllegalArgumentException ex) {
+            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
+        }
+    }
+
+    @Override
+    public void ordentrabajo(TokenEvent event) {
+        try {
+            switch (event.getAction()) {
+                case Token.ADD -> {
+                    // Validar parámetros básicos
+                    OrdenTrabajoValidator.validarParametrosOrden(event.getParams());
+                    
+                    // Validar tipos de usuario
+                    OrdenTrabajoValidator validator = new OrdenTrabajoValidator();
+                    int clienteId = Integer.parseInt(event.getParams().get(0));
+                    int mecanicoId = Integer.parseInt(event.getParams().get(1));
+                    
+                    if (!validator.usuarioExisteEnBD(clienteId)) {
+                        throw new IllegalArgumentException("El cliente especificado no existe");
+                    }
+                    if (!validator.usuarioExisteEnBD(mecanicoId)) {
+                        throw new IllegalArgumentException("El mecánico especificado no existe");
+                    }
+                    if (!validator.esTipoUsuario(clienteId, "cliente")) {
+                        throw new IllegalArgumentException("El ID proporcionado no corresponde a un cliente");
+                    }
+                    if (!validator.esTipoUsuario(mecanicoId, "mecanico")) {
+                        throw new IllegalArgumentException("El ID proporcionado no corresponde a un mecánico");
+                    }
+                    
+                    bordentrabajo.guardar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Orden de trabajo registrada correctamente como pendiente");
+                }
+                case Token.MODIFY -> {
+                    List<String> paramsValidation = new ArrayList<>(event.getParams());
+                    if (paramsValidation.size() < 5) {
+                        throw new IllegalArgumentException("Se requieren 5 parámetros: id, cliente_id, mecanico_id, estado, descripcion");
+                    }
+                    
+                    String nuevoEstado = paramsValidation.get(3);
+                    if (!nuevoEstado.matches("^(pendiente|en_progreso|terminado|cancelado)$")) {
+                        throw new IllegalArgumentException("Estado no válido. Estados permitidos: pendiente, en_progreso, terminado, cancelado");
+                    }
+                    
+                    paramsValidation.removeFirst(); // quitar id
+                    OrdenTrabajoValidator.validarParametrosOrden(paramsValidation);
+                    bordentrabajo.modificar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Orden de trabajo modificada correctamente. Nuevo estado: " + nuevoEstado);
+                }
+                case Token.DELETE -> {
+                    bordentrabajo.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Orden de trabajo eliminada correctamente");
+                }
+                case Token.GET -> {
+                    bordentrabajo.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de órdenes de trabajo", DOrdenTrabajo.HEADERS,
+                            bordentrabajo.listar());
+                }
+                case Token.VER -> {
+                    bordentrabajo.ver(event.getParams());
+                    tableNotifySuccess(event.getSender(), "Orden de trabajo", DOrdenTrabajo.HEADERS,
+                            bordentrabajo.ver(event.getParams()));
+                }
+                case Token.GRAFICA -> {
+                    bordentrabajo.listarGrafica();
+                    tableGraficaSuccess(event.getSender(), "Estado de Órdenes de Trabajo",
+                            bordentrabajo.listarGrafica());
+                }
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(),
+                        "Comandos para ORDEN DE TRABAJO", explication, headers2,
+                        (ArrayList<String[]>) bordentrabajo.ayuda());
+            }
+        } catch (NumberFormatException ex) {
+            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
+        } catch (SQLException exes) {
+            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
+        } catch (ParseException ex) {
+            Logger.getLogger(MailApplication.class.getName()).log(Level.SEVERE, null, ex);
+        } catch (IllegalArgumentException ex) {
+            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
+        }
     }
 
     @Override
@@ -530,52 +665,47 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
 
     @Override
     public void servicio(TokenEvent event) {
-        // TODO Auto-generated method stub
         try {
             switch (event.getAction()) {
                 case Token.ADD -> {
                     ServicioValidator.validarParametrosServicio(event.getParams());
                     bservicio.guardar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Servicio registrado correctamente");
-                }
-                case Token.GET -> {
-                    bservicio.listar();
-                    tableNotifySuccess(event.getSender(), "Lista de servicios", DServicio.HEADERS,
-                            bservicio.listar());
-                }
-                case Token.DELETE -> {
-                    bservicio.eliminar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Servicio eliminado correctamente");
+                    simpleNotifySuccess(event.getSender(), "Servicio registrado correctamente en la orden.");
                 }
                 case Token.MODIFY -> {
                     List<String> paramsValidation = new ArrayList<>(event.getParams());
-                    paramsValidation.removeFirst(); // Elimina el id del servicio
+                    paramsValidation.removeFirst();
                     ServicioValidator.validarParametrosServicio(paramsValidation);
                     bservicio.modificar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Servicio modificado correctamente");
+                    simpleNotifySuccess(event.getSender(), "Servicio modificado correctamente.");
+                }
+                case Token.DELETE -> {
+                    bservicio.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Servicio eliminado correctamente.");
+                }
+                case Token.GET -> {
+                    bservicio.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de servicios de taller", DServicio.HEADERS,
+                            bservicio.listar());
                 }
                 case Token.VER -> {
                     bservicio.ver(event.getParams());
-                    tableNotifySuccess(event.getSender(), "Servicio", DServicio.HEADERS,
+                    tableNotifySuccess(event.getSender(), "Servicio de taller", DServicio.HEADERS,
                             bservicio.ver(event.getParams()));
                 }
                 case Token.GRAFICA -> {
                     bservicio.listarGrafica();
-                    tableGraficaSuccess(event.getSender(), "Gráfica de Servicios - Ingresos por cada servicio",
+                    tableGraficaSuccess(event.getSender(), "Gráfica de servicios realizados por tipo",
                             bservicio.listarGrafica());
                 }
-                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso SERVICIO",
-                        explication, headers2, (ArrayList<String[]>) bservicio.ayuda());
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(),
+                        "Comandos para SERVICIO DE TALLER", explication, headers2,
+                        (ArrayList<String[]>) bservicio.ayuda());
             }
-
         } catch (NumberFormatException ex) {
             handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
         } catch (SQLException exes) {
             handleError(CONSTRAINTS_ERROR, event.getSender(), null);
-        } catch (IndexOutOfBoundsException ex) {
-            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
-        } catch (ParseException ex) {
-            Logger.getLogger(MailApplication.class.getName()).log(Level.SEVERE, null, ex);
         } catch (IllegalArgumentException ex) {
             handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
         }
