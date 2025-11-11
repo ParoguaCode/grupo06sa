@@ -1,0 +1,27 @@
+{
+  // ⚙️ Configuración del SDK de Java
+  "java.home": "D:\\Program Files\\Java\\jdk-24",
+  "java.configuration.runtimes": [
+    {
+      "name": "JavaSE-24",
+      "path": "D:\\Program Files\\Java\\jdk-24",
+      "default": true
+    }
+  ],
+
+//   // 🎨 Personalización de color del editor (rojo o morado)
+//   "workbench.colorCustomizations": {
+//     "editor.background": "#1E0010",         // fondo rojizo oscuro
+//     "editor.foreground": "#E6E6FA",         // texto lavanda
+//     "activityBar.background": "#330033",    // barra lateral morada
+//     "sideBar.background": "#220022",        // fondo lateral morado oscuro
+//     "statusBar.background": "#660066",      // barra inferior morada
+//     "statusBar.foreground": "#FFFFFF"
+//   },
+
+//   // 💬 Tema general (opcional)
+//   "workbench.colorTheme": "Default Dark+"
+  "java.project.referencedLibraries": [
+    "libraries/**/*.jar"
+  ]
+}

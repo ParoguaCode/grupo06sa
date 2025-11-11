@@ -121,8 +121,8 @@ INSERT INTO Motor (marca_id, modelo_id, numero_serie, ano, descripcion) VALUES
                                                                                        (2, 2, 'DEF2345678', 2019, 'Motor Ford 2ZR-FE de 1.8L'),
                                                                                        (3, 3, 'GHI3456789', 2021, 'Motor Nissan L15 de 1.5L'),
                                                                                        (4, 4, 'JKL4567890', 2018, 'Motor Chevrolet HR16 de 1.6L'),
-                                                                                       (5, 5, 'MNO5678901', 2022, 'Motor BMW 5S-FE de 2.0L');
-
+                                                                                       (5, 5, 'MNO5678901', 2022, 'Motor BMW 5S-FE de 2.0L'),
+                                                                                       (6, 6, 'PQR6789012', 2021, 'Motor Honda K20A de 2.0L');
 -- Inserción de datos en la tabla Parte
 INSERT INTO Parte (motor_id, nombre) VALUES
                                                                                        (1, 'Culata'),
