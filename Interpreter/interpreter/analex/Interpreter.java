@@ -95,6 +95,12 @@ public class Interpreter implements Runnable{
             case Token.PAGO:
                 listener.pago(token_event);
                 break;
+            case Token.PLANPAGO:
+                listener.planpago(token_event);
+                break;
+            case Token.FACTURA:
+                listener.factura(token_event);
+                break;
             case Token.HELP:
                 listener.help(token_event);
                 break;

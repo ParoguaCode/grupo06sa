@@ -20,6 +20,8 @@ public interface ITokenEventListener {
     void ordentrabajo(TokenEvent event);
 
     void pago(TokenEvent event);
+    void planpago(TokenEvent event);
+    void factura(TokenEvent event);
     void help(TokenEvent event);
 
     void producto(TokenEvent event);

@@ -45,6 +45,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     private final BInventario binventario;
 
     private final BPago bpago;
+    private final BPlanPago bplanpago;
+    private final BFactura bfactura;
     private final BHelp bhelp;
 
     private final BMarca bmarca;
@@ -52,6 +54,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     private final BMotor bmotor;
     private final BParte bparte;
     private final ParteValidator parteValidator;
+    private final PlanPagoValidator planPagoValidator;
+    private final FacturaValidator facturaValidator;
 
     private final BOrdenTrabajo bordentrabajo;
     private final BServicio bservicio;
@@ -80,6 +84,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         bpedido = new BPedido();
 
         bpago = new BPago();
+        bplanpago = new BPlanPago();
+        bfactura = new BFactura();
         bhelp = new BHelp();
 
         bmarca = new BMarca();
@@ -87,6 +93,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         bmotor =  new BMotor();
         bparte = new BParte();
         parteValidator = new ParteValidator();
+        planPagoValidator = new PlanPagoValidator();
+        facturaValidator = new FacturaValidator();
 
         bordentrabajo = new BOrdenTrabajo();
         bservicio = new BServicio();
@@ -96,6 +104,48 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         servicioValidator = new ServicioValidator();
         incidenciaValidator = new IncidenciaValidator();
 
+    }
+
+    @Override
+    public void factura(TokenEvent event) {
+        try {
+            switch (event.getAction()) {
+                case Token.ADD -> {
+                    facturaValidator.validarParametrosAgregar(event.getParams());
+                    bfactura.guardar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Factura registrada correctamente");
+                }
+                case Token.MODIFY -> {
+                    java.util.List<String> paramsValidation = new java.util.ArrayList<>(event.getParams());
+                    paramsValidation.removeFirst();
+                    facturaValidator.validarParametrosModificar(paramsValidation);
+                    bfactura.modificar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Factura modificada correctamente");
+                }
+                case Token.DELETE -> {
+                    bfactura.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Factura eliminada correctamente");
+                }
+                case Token.VER -> {
+                    bfactura.ver(event.getParams());
+                    tableNotifySuccess(event.getSender(), "Factura", DFactura.HEADERS,
+                            bfactura.ver(event.getParams()));
+                }
+                case Token.GET -> {
+                    bfactura.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de facturas", DFactura.HEADERS,
+                            bfactura.listar());
+                }
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso FACTURA",
+                        explication, headers2, (java.util.ArrayList<String[]>) bfactura.ayuda());
+            }
+        } catch (NumberFormatException ex) {
+            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
+        } catch (SQLException exes) {
+            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
+        } catch (IndexOutOfBoundsException ex) {
+            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
+        }
     }
 
     public void start() {
@@ -328,9 +378,9 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         try {
             switch (event.getAction()) {
                 case Token.ADD -> {
-                    pagoValidator.validarParametrosPago(event.getParams());
+                    pagoValidator.validarParametrosPagoAgregar(event.getParams());
                     bpago.guardar(event.getParams());
-                    simpleNotifySuccessPago(event.getSender(), event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Pago registrado correctamente");
                 }
                 case Token.GET -> {
                     bpago.listar();
@@ -344,7 +394,7 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                 case Token.MODIFY -> {
                     List<String> paramsValidation = new ArrayList<>(event.getParams());
                     paramsValidation.removeFirst(); // Elimina el id del pago
-                    pagoValidator.validarParametrosPago(paramsValidation);
+                    pagoValidator.validarParametrosPagoModificar(paramsValidation);
                     bpago.modificar(event.getParams());
                     simpleNotifySuccess(event.getSender(), "Pago modificado correctamente");
                 }
@@ -357,7 +407,7 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                         explication, headers2, (ArrayList<String[]>) bpago.ayuda());
                 case Token.GRAFICA -> {
                     bpago.listarGrafica();
-                    tableGraficaSuccess(event.getSender(), "Gráfica de Pagos - Ingresos por cada pago",
+                    tableGraficaSuccess(event.getSender(), "Gráfica de Pagos por método",
                             bpago.listarGrafica());
                 }
             }
@@ -381,6 +431,48 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
             bhelp.listar();
                     tableNotifySuccess(event.getSender(), "Lista de Comandos", DHelp.HEADERS,
                             bhelp.listar());
+        } catch (NumberFormatException ex) {
+            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
+        } catch (SQLException exes) {
+            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
+        } catch (IndexOutOfBoundsException ex) {
+            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
+        }
+    }
+
+    @Override
+    public void planpago(TokenEvent event) {
+        try {
+            switch (event.getAction()) {
+                case Token.ADD -> {
+                    planPagoValidator.validarParametrosAgregar(event.getParams());
+                    bplanpago.guardar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Plan de pago registrado correctamente");
+                }
+                case Token.MODIFY -> {
+                    java.util.List<String> paramsValidation = new java.util.ArrayList<>(event.getParams());
+                    paramsValidation.removeFirst();
+                    planPagoValidator.validarParametrosModificar(paramsValidation);
+                    bplanpago.modificar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Plan de pago modificado correctamente");
+                }
+                case Token.DELETE -> {
+                    bplanpago.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Plan de pago eliminado correctamente");
+                }
+                case Token.VER -> {
+                    bplanpago.ver(event.getParams());
+                    tableNotifySuccess(event.getSender(), "Plan de pago", DPlanPago.HEADERS,
+                            bplanpago.ver(event.getParams()));
+                }
+                case Token.GET -> {
+                    bplanpago.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de planes de pago", DPlanPago.HEADERS,
+                            bplanpago.listar());
+                }
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso PLANPAGO",
+                        explication, headers2, (java.util.ArrayList<String[]>) bplanpago.ayuda());
+            }
         } catch (NumberFormatException ex) {
             handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
         } catch (SQLException exes) {

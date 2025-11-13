@@ -221,6 +221,13 @@ public class Main {
             public void ordentrabajo(TokenEvent tokenEvent){
 
             }
+            @Override
+            public void planpago(TokenEvent tokenEvent){
+                
+            }
+            @Override
+            public void factura(TokenEvent event) {
+            }
         });
 
 

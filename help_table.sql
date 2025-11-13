@@ -21,20 +21,20 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 ('CU1: Gestionar Usuarios', 'Reporte de Usuario', 'usuario reporte', 'usuario reporte'),
 
 -- Gestionar Marcas
-('CU9: Gestionar Marcas', 'Listar Marcas', 'marca mostrar', 'marca mostrar'),
-('CU9: Gestionar Marcas', 'Registrar Marca', 'marca agregar [nombre]', 'marca agregar [Toyota]'),
-('CU9: Gestionar Marcas', 'Editar Marca', 'marca modificar [marca_id; nombre]', 'marca modificar [1; Honda]'),
-('CU9: Gestionar Marcas', 'Eliminar Marca', 'marca eliminar [marca_id]', 'marca eliminar [1]'),
-('CU9: Gestionar Marcas', 'Ver Marca', 'marca ver [marca_id]', 'marca ver [1]'),
-('CU9: Gestionar Marcas', 'Reporte de Marca', 'marca reporte', 'marca reporte'),
+('CU2: Gestionar Marcas', 'Listar Marcas', 'marca mostrar', 'marca mostrar'),
+('CU2: Gestionar Marcas', 'Registrar Marca', 'marca agregar [nombre]', 'marca agregar [Toyota]'),
+('CU2: Gestionar Marcas', 'Editar Marca', 'marca modificar [marca_id; nombre]', 'marca modificar [1; Honda]'),
+('CU2: Gestionar Marcas', 'Eliminar Marca', 'marca eliminar [marca_id]', 'marca eliminar [1]'),
+('CU2: Gestionar Marcas', 'Ver Marca', 'marca ver [marca_id]', 'marca ver [1]'),
+('CU2: Gestionar Marcas', 'Reporte de Marca', 'marca reporte', 'marca reporte'),
 
 -- Gestionar Modelos
-('CU10: Gestionar Modelos', 'Listar Modelos', 'modelo mostrar', 'modelo mostrar'),
-('CU10: Gestionar Modelos', 'Registrar Modelo', 'modelo agregar [nombre]', 'modelo agregar [Civic]'),
-('CU10: Gestionar Modelos', 'Editar Modelo', 'modelo modificar [modelo_id; nombre]', 'modelo modificar [1; Accord]'),
-('CU10: Gestionar Modelos', 'Eliminar Modelo', 'modelo eliminar [modelo_id]', 'modelo eliminar [1]'),
-('CU10: Gestionar Modelos', 'Ver Modelo', 'modelo ver [modelo_id]', 'modelo ver [1]'),
-('CU10: Gestionar Modelos', 'Reporte de Modelo', 'modelo reporte', 'modelo reporte'),
+('CU2: Gestionar Modelos', 'Listar Modelos', 'modelo mostrar', 'modelo mostrar'),
+('CU2: Gestionar Modelos', 'Registrar Modelo', 'modelo agregar [nombre]', 'modelo agregar [Civic]'),
+('CU2: Gestionar Modelos', 'Editar Modelo', 'modelo modificar [modelo_id; nombre]', 'modelo modificar [1; Accord]'),
+('CU2: Gestionar Modelos', 'Eliminar Modelo', 'modelo eliminar [modelo_id]', 'modelo eliminar [1]'),
+('CU2: Gestionar Modelos', 'Ver Modelo', 'modelo ver [modelo_id]', 'modelo ver [1]'),
+('CU2: Gestionar Modelos', 'Reporte de Modelo', 'modelo reporte', 'modelo reporte'),
 
 -- CU2: Gestionar Motor
 ('CU2: Gestionar Motor', 'Listar Motores', 'motor mostrar', 'motor mostrar'),
@@ -53,12 +53,12 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 ('CU3: Gestionar Partes', 'Reporte de Partes', 'parte reporte', 'parte reporte'),
 
 -- CU4: Gestionar Servicios
-('CU0: Gestionar Servicios', 'Listar Servicios', 'servicio mostrar', 'servicio mostrar'),
-('CU: Gestionar Servicios', 'Registrar Servicio', 'servicio agregar [orden_id; descripcion; precio]', 'servicio agregar [1; cambio de valvulas; 150]'),
-('CU: Gestionar Servicios', 'Editar Servicio', 'servicio modificar [servicio_id; orden_id; descripcion; precio]', 'servicio modificar [1; 1; cambio de valvulas; 200]'),
-('CU: Gestionar Servicios', 'Eliminar Servicio', 'servicio eliminar [servicio_id]', 'servicio eliminar [1]'),
-('CU: Gestionar Servicios', 'Ver Servicio', 'servicio ver [servicio_id]', 'servicio ver [2]'),
-('CU: Gestionar Servicios', 'Reporte de Servicios', 'servicio reporte', 'servicio reporte'),
+('CU4: Gestionar Servicios', 'Listar Servicios', 'servicio mostrar', 'servicio mostrar'),
+('CU4: Gestionar Servicios', 'Registrar Servicio', 'servicio agregar [orden_id; descripcion; precio]', 'servicio agregar [1; cambio de valvulas; 150]'),
+('CU4: Gestionar Servicios', 'Editar Servicio', 'servicio modificar [servicio_id; orden_id; descripcion; precio]', 'servicio modificar [1; 1; cambio de valvulas; 200]'),
+('CU4: Gestionar Servicios', 'Eliminar Servicio', 'servicio eliminar [servicio_id]', 'servicio eliminar [1]'),
+('CU4: Gestionar Servicios', 'Ver Servicio', 'servicio ver [servicio_id]', 'servicio ver [2]'),
+('CU4: Gestionar Servicios', 'Reporte de Servicios', 'servicio reporte', 'servicio reporte'),
 
 -- CU5: Gestionar OrdenTrabajos
 ('CU5: Gestionar OrdenTrabajos', 'Listar OrdenTrabajos', 'ordentrabajo mostrar', 'ordentrabajo mostrar'),
@@ -76,18 +76,21 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 ('CU6: Gestionar Incidencias', 'Ver Incidencia', 'incidencia ver [incidencia_id]', 'incidencia ver [1]'),
 ('CU6: Gestionar Incidencias', 'Reporte de Incidencias', 'incidencia reporte', 'incidencia reporte'),
 
--- CU: Gestionar Pedidos
-('CU5: Gestionar Pedidos', 'Listar Pedidos', 'pedido mostrar', 'pedido mostrar'),
-('CU5: Gestionar Pedidos', 'Registrar Pedido', 'pedido agregar [usuario_id; producto_id; cantidad; fecha_pedido; estado]', 'pedido agregar [1; 1; 2; 2024-10-01; pendiente]'),
-('CU5: Gestionar Pedidos', 'Editar Pedido', 'pedido modificar [pedido_id; usuario_id; producto_id; cantidad; fecha_pedido; estado]', 'pedido modificar [1; 1; 1; 3; 2024-10-02; completado]'),
-('CU5: Gestionar Pedidos', 'Eliminar Pedido', 'pedido eliminar [pedido_id]', 'pedido eliminar [1]'),
-('CU5: Gestionar Pedidos', 'Ver Pedido', 'pedido ver [pedido_id]', 'pedido ver [1]'),
-('CU5: Gestionar Pedidos', 'Reporte de Pedidos', 'pedido reporte', 'pedido reporte'),
+('CU7: Gestionar Pagos y Facturación', 'Listar Planes de Pago', 'planpago mostrar', 'planpago mostrar'),
+('CU7: Gestionar Pagos y Facturación', 'Registrar Plan de Pago', 'planpago agregar [orden_trabajo_id; monto_total; numero_cuotas; monto_por_cuota; fecha_inicio; fecha_fin; estado; observacion]', 'planpago agregar [3; 1000; 4; 250; 2025-11-01; 2026-02-01; Activo; Plan a 4 cuotas]'),
+('CU7: Gestionar Pagos y Facturación', 'Editar Plan de Pago', 'planpago modificar [plan_id; estado; observacion]', 'planpago modificar [1; Completado; Todas las cuotas pagadas]'),
+('CU7: Gestionar Pagos y Facturación', 'Eliminar Plan de Pago', 'planpago eliminar [plan_id]', 'planpago eliminar [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Ver Plan de Pago', 'planpago ver [plan_id]', 'planpago ver [1]'),
 
--- CU: Gestionar Pagos
-('CU7: Gestionar Pagos', 'Listar Pagos', 'pago mostrar', 'pago mostrar'),
-('CU7: Gestionar Pagos', 'Registrar Pago', 'pago agregar [venta_id; monto; fecha; metodo_pago]', 'pago agregar [1; 25.00; 2024-10-02; efectivo]'),
-('CU7: Gestionar Pagos', 'Editar Pago', 'pago modificar [pago_id; venta_id; monto; fecha; metodo_pago]', 'pago modificar [1; 1; 30.00; 2024-10-03; tarjeta]'),
-('CU7: Gestionar Pagos', 'Eliminar Pago', 'pago eliminar [pago_id]', 'pago eliminar [1]'),
-('CU7: Gestionar Pagos', 'Ver Pago', 'pago ver [pago_id]', 'pago ver [1]'),
-('CU7: Gestionar Pagos', 'Reporte de Pagos', 'pago reporte', 'pago reporte');
+('CU7: Gestionar Pagos y Facturación', 'Listar Pagos', 'pago mostrar', 'pago mostrar'),
+('CU7: Gestionar Pagos y Facturación', 'Registrar Pago', 'pago agregar [plan_pago_id; numero_cuota; monto; fecha_pago; metodo_pago; estado; referencia]', 'pago agregar [1; 2; 250; 2025-12-05; Transferencia; Pagado; TRX-002]'),
+('CU7: Gestionar Pagos y Facturación', 'Editar Pago', 'pago modificar [pago_id; estado; referencia]', 'pago modificar [2; Pagado; TRX-002]'),
+('CU7: Gestionar Pagos y Facturación', 'Eliminar Pago', 'pago eliminar [pago_id]', 'pago eliminar [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Ver Pago', 'pago ver [pago_id]', 'pago ver [1]'),
+
+('CU7: Gestionar Pagos y Facturación', 'Listar Facturas', 'factura mostrar', 'factura mostrar'),
+('CU7: Gestionar Pagos y Facturación', 'Registrar Factura', 'factura agregar [pago_id; numero_factura; monto_total; descripcion; estado; nro_autorizacion]', 'factura agregar [1; FAC-2001; 250; Segunda cuota de reparación; Emitida; AUTH-XYZ-002]'),
+('CU7: Gestionar Pagos y Facturación', 'Editar Factura', 'factura modificar [factura_id; estado]', 'factura modificar [1; Anulada]'),
+('CU7: Gestionar Pagos y Facturación', 'Eliminar Factura', 'factura eliminar [factura_id]', 'factura eliminar [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Ver Factura', 'factura ver [factura_id]', 'factura ver [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Reporte de Facturación', 'factura reporte', 'factura reporte');

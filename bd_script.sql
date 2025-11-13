@@ -192,3 +192,80 @@ INSERT INTO Incidencia (descripcion, fecha, estado, orden_trabajo_id) VALUES
     
     -- Incidencia para orden cancelada
     ('Presupuesto elevado', '2025-10-15', 'Cancelado', 7);
+
+-- ============================================
+-- TABLAS PARA PLAN DE PAGOS, PAGOS Y FACTURAS
+-- ============================================
+
+-- Eliminar tablas si ya existen
+DROP TABLE IF EXISTS Factura CASCADE;
+DROP TABLE IF EXISTS Pago CASCADE;
+DROP TABLE IF EXISTS PlanPago CASCADE;
+
+-- ==========================
+-- Tabla: PlanPago
+-- ==========================
+CREATE TABLE PlanPago (
+    id SERIAL PRIMARY KEY,
+    orden_trabajo_id INT NOT NULL,
+    monto_total DECIMAL(10,2) NOT NULL,
+    numero_cuotas INT NOT NULL,
+    monto_por_cuota DECIMAL(10,2) NOT NULL,
+    fecha_inicio DATE NOT NULL DEFAULT CURRENT_DATE,
+    fecha_fin DATE,
+    estado VARCHAR(20) NOT NULL CHECK (estado IN ('Activo', 'Completado', 'Incumplido')),
+    observacion TEXT,
+    FOREIGN KEY (orden_trabajo_id) REFERENCES OrdenTrabajo(id)
+);
+
+-- ==========================
+-- Tabla: Pago
+-- ==========================
+CREATE TABLE Pago (
+    id SERIAL PRIMARY KEY,
+    plan_pago_id INT NOT NULL,
+    numero_cuota INT NOT NULL,
+    monto DECIMAL(10,2) NOT NULL,
+    fecha_pago DATE,
+    metodo_pago VARCHAR(30) CHECK (metodo_pago IN ('Efectivo', 'Tarjeta', 'Transferencia', 'Cheque', 'Otro')),
+    estado VARCHAR(20) NOT NULL CHECK (estado IN ('Pendiente', 'Pagado', 'Retrasado')),
+    referencia VARCHAR(50),
+    FOREIGN KEY (plan_pago_id) REFERENCES PlanPago(id)
+);
+
+-- ==========================
+-- Tabla: Factura
+-- ==========================
+CREATE TABLE Factura (
+    id SERIAL PRIMARY KEY,
+    pago_id INT,
+    numero_factura VARCHAR(20) UNIQUE NOT NULL,
+    fecha_emision DATE NOT NULL DEFAULT CURRENT_DATE,
+    monto_total DECIMAL(10,2) NOT NULL,
+    descripcion TEXT,
+    estado VARCHAR(20) NOT NULL CHECK (estado IN ('Emitida', 'Anulada')),
+    nro_autorizacion VARCHAR(50),
+    FOREIGN KEY (pago_id) REFERENCES Pago(id)
+);
+
+-- ============================================
+-- DATOS DE EJEMPLO
+-- ============================================
+
+-- Ejemplo de Plan de Pago asociado a una orden de trabajo
+INSERT INTO PlanPago (orden_trabajo_id, monto_total, numero_cuotas, monto_por_cuota, fecha_inicio, fecha_fin, estado, observacion)
+VALUES
+    (3, 1000.00, 4, 250.00, '2025-11-01', '2026-02-01', 'Activo', 'Plan de pago a 4 cuotas para reparación de motor BMW');
+
+-- Ejemplo de Pagos parciales dentro del plan
+INSERT INTO Pago (plan_pago_id, numero_cuota, monto, fecha_pago, metodo_pago, estado, referencia)
+VALUES
+    (1, 1, 250.00, '2025-11-05', 'Transferencia', 'Pagado', 'TRX-001'),
+    (1, 2, 250.00, NULL, 'Transferencia', 'Pendiente', NULL),
+    (1, 3, 250.00, NULL, 'Transferencia', 'Pendiente', NULL),
+    (1, 4, 250.00, NULL, 'Transferencia', 'Pendiente', NULL);
+
+-- Ejemplo de Factura asociada a un pago
+INSERT INTO Factura (pago_id, numero_factura, monto_total, descripcion, estado, nro_autorizacion)
+VALUES
+    (1, 'FAC-1001', 250.00, 'Primera cuota de reparación de motor BMW 5S-FE', 'Emitida', 'AUTH-XYZ-001');
