@@ -1,4 +1,3 @@
-// d:\Christian Carrion\Documents\Documentos\UAGRM\Tecno Web\Proyecto1\grupo06sa\SistemaCentral\validations\FacturaValidator.java
 package validations;
 
 import io.github.cdimascio.dotenv.Dotenv;

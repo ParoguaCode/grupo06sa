@@ -1,4 +1,3 @@
-// d:\Christian Carrion\Documents\Documentos\UAGRM\Tecno Web\Proyecto1\grupo06sa\BusinessData\data\DReporte.java
 package data;
 
 import io.github.cdimascio.dotenv.Dotenv;
