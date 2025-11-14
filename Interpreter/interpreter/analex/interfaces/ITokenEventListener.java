@@ -25,15 +25,7 @@ public interface ITokenEventListener {
     void factura(TokenEvent event);
     void help(TokenEvent event);
 
-    void producto(TokenEvent event);
-    void oferta(TokenEvent event);
-    void empresa(TokenEvent event);
     void servicio(TokenEvent event);
-    void inventario(TokenEvent event);
-
-    void venta(TokenEvent event);
-
-    void deudor(TokenEvent event);
 
     void pedido(TokenEvent tokenEvent);
 

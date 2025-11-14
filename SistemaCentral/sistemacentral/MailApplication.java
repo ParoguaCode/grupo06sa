@@ -34,15 +34,11 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
 
     private final MailVerificationThread mailVerificationThread;
     private final BUsuario busuario;
-    private final BProducto bproducto;
-    private final BPromocion bofertas;
-    private final BEmpresa bempresa;
-    private final BVenta bventa;
 
-    private final BDeudor bdeudor;
+
+
+
     private final BPedido bpedido;
-
-    private final BInventario binventario;
 
     private final BPago bpago;
     private final BPlanPago bplanpago;
@@ -76,13 +72,10 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         mailVerificationThread.setEmailEventListener(MailApplication.this);
         // MODELOS NEGOCIO
         busuario = new BUsuario();
-        bproducto = new BProducto();
-        bofertas = new BPromocion();
-        bempresa = new BEmpresa();
-        bventa = new BVenta();
-        binventario = new BInventario();
 
-        bdeudor = new BDeudor();
+
+
+
         bpedido = new BPedido();
 
         bpago = new BPago();
@@ -528,60 +521,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         }
     }
 
-    ProductoValidator ProductoValidator = new ProductoValidator(); // Crear instancia de ProductoValidator
 
-    @Override
-    public void producto(TokenEvent event) {
-        try {
-            switch (event.getAction()) {
-                case Token.ADD -> {
-                    ProductoValidator.validarParametrosProducto(event.getParams());
-                    bproducto.guardar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Producto registrado correctamente");
-                }
-                case Token.GET -> {
-                    bproducto.listar();
-                    tableNotifySuccess(event.getSender(), "Lista de productos", DProducto.HEADERS,
-                            bproducto.listar());
-                }
-                case Token.DELETE -> {
-                    bproducto.eliminar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Producto eliminado correctamente");
-                }
-                case Token.MODIFY -> {
-                    List<String> paramsValidation = new ArrayList<>(event.getParams());
-                    paramsValidation.removeFirst(); // Elimina el id del producto
-                    ProductoValidator.validarParametrosProducto(paramsValidation);
-                    bproducto.modificar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Producto modificado correctamente");
-                }
-                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso PRODUCTO",
-                        explication, headers2, (ArrayList<String[]>) bproducto.ayuda());
-                case Token.GRAFICA -> {
-                    bproducto.listarGrafica();
-                    tableGraficaSuccess(event.getSender(), "Gráfica de Productos - Producto ingresado por proveedor",
-                            bproducto.listarGrafica());
-                }
-                case Token.VER -> {
-                    bproducto.ver(event.getParams());
-                    tableNotifySuccess(event.getSender(), "Producto", DProducto.HEADERS,
-                            bproducto.ver(event.getParams()));
-                }
-            }
 
-        } catch (NumberFormatException ex) {
-            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
-        } catch (SQLException exes) {
-            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
-        } catch (IndexOutOfBoundsException ex) {
-            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
-        } catch (ParseException ex) {
-            Logger.getLogger(MailApplication.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IllegalArgumentException ex) {
-            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
-        }
-
-    }
     @Override
     public void incidencia(TokenEvent event) {
         try {
@@ -705,103 +646,6 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     }
 
     @Override
-    public void oferta(TokenEvent event) {
-        // TODO Auto-generated method stub
-        try {
-            switch (event.getAction()) {
-                case Token.ADD -> {
-                    PromocionValidator.validarParametrosOferta(event.getParams());
-                    bofertas.guardar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Oferta registrada correctamente");
-                }
-                case Token.GET -> {
-                    bofertas.listar();
-                    tableNotifySuccess(event.getSender(), "Lista de ofertas", DPromocion.HEADERS,
-                            bofertas.listar());
-                }
-                case Token.DELETE -> {
-                    bofertas.eliminar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Oferta eliminada correctamente");
-                }
-                case Token.MODIFY -> {
-                    List<String> paramsValidation = new ArrayList<>(event.getParams());
-                    paramsValidation.removeFirst(); // Elimina el id de la oferta
-                    PromocionValidator.validarParametrosOferta(paramsValidation);
-                    bofertas.modificar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Oferta modificada correctamente");
-                }
-                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso OFERTA",
-                        explication, headers2, (ArrayList<String[]>) bofertas.ayuda());
-                case Token.GRAFICA -> {
-                    bofertas.listarGrafica();
-                    tableGraficaSuccess(event.getSender(), "Gráfica de Ofertas - Total de ventas por oferta",
-                            bofertas.listarGrafica());
-                }
-                case Token.VER -> {
-                    bofertas.ver(event.getParams());
-                    tableNotifySuccess(event.getSender(), "Oferta", DPromocion.HEADERS,
-                            bofertas.ver(event.getParams()));
-                }
-            }
-
-        } catch (NumberFormatException ex) {
-            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
-        } catch (SQLException exes) {
-            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
-        } catch (IndexOutOfBoundsException ex) {
-            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
-        } catch (ParseException ex) {
-            Logger.getLogger(MailApplication.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IllegalArgumentException ex) {
-            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
-        }
-    }
-
-    @Override
-    public void empresa(TokenEvent event) {
-        // TODO Auto-generated method stub
-        try {
-            switch (event.getAction()) {
-                case Token.ADD -> {
-                    EmpresaValidation.validarParametrosEmpresa(event.getParams());
-                    bempresa.guardar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Empresa registrada correctamente");
-                }
-                case Token.GET -> {
-                    bempresa.listar();
-                    tableNotifySuccess(event.getSender(), "Acerca de nosotros", DEmpresa.HEADERS,
-                            bempresa.listar());
-                }
-                case Token.DELETE -> {
-                    bempresa.eliminar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Empresa eliminada correctamente");
-                }
-                case Token.MODIFY -> {
-                    List<String> paramsValidation = new ArrayList<>(event.getParams());
-                    paramsValidation.removeFirst(); // Elimina el id de la empresa
-                    EmpresaValidation.validarParametrosEmpresa(paramsValidation);
-                    bempresa.modificar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Empresa modificada correctamente");
-                }
-                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso EMPRESA",
-                        explication, headers2, (ArrayList<String[]>) bempresa.ayuda());
-            }
-
-        } catch (NumberFormatException ex) {
-            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
-        } catch (SQLException exes) {
-            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
-        } catch (IndexOutOfBoundsException ex) {
-            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
-        } catch (ParseException ex) {
-            Logger.getLogger(MailApplication.class.getName()).log(Level.SEVERE, null, ex);
-        } catch (IllegalArgumentException ex) {
-            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
-        }
-
-    }
-
-    @Override
     public void servicio(TokenEvent event) {
         try {
             switch (event.getAction()) {
@@ -849,168 +693,10 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         }
     }
 
-    InventarioValidator inventarioValidator = new InventarioValidator(); // Crear instancia de InventarioValidator
 
-    @Override
-    public void inventario(TokenEvent event) {
-        // TODO Auto-generated method stub
-        try {
-            switch (event.getAction()) {
-                case Token.ADD -> {
-                    inventarioValidator.validarParametrosInventario(event.getParams());
-                    binventario.guardar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Inventario registrado correctamente");
-                }
-                case Token.GET -> {
-                    binventario.listar();
-                    tableNotifySuccess(event.getSender(), "Lista de inventarios", DInventario.HEADERS,
-                            binventario.listar());
-                }
-                case Token.DELETE -> {
-                    binventario.eliminar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Inventario eliminado correctamente");
-                }
-                case Token.MODIFY -> {
-                    List<String> paramsValidation = new ArrayList<>(event.getParams());
-                    paramsValidation.removeFirst(); // Elimina el id del inventario
-                    inventarioValidator.validarParametrosInventario(paramsValidation);
-                    binventario.modificar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Inventario modificado correctamente");
-                }
-                case Token.GRAFICA -> {
-                    binventario.listarGrafica();
-                    tableGraficaSuccess(event.getSender(), "Gráfica de Inventario - Saldo de productos",
-                            binventario.listarGrafica());
-                }
-                case Token.VER -> {
-                    binventario.ver(event.getParams());
-                    tableNotifySuccess(event.getSender(), "Inventario", DInventario.HEADERS,
-                            binventario.ver(event.getParams()));
-                }
-                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso INVENTARIO",
-                        explication, headers2, binventario.ayuda());
-            }
 
-        } catch (NumberFormatException ex) {
-            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
-        } catch (SQLException exes) {
-            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
-        } catch (IndexOutOfBoundsException ex) {
-            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
-        } catch (IllegalArgumentException ex) {
-            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
-        } catch (Exception ex) {
-            Logger.getLogger(MailApplication.class.getName()).log(Level.SEVERE, null, ex);
-        }
-    }
 
-    VentaValidator ventaValidator = new VentaValidator(); // Crear instancia de VentaValidator
-    @Override
-    public void venta(TokenEvent event) {
-        // TODO Auto-generated method stub
-        try {
-            switch (event.getAction()) {
-                case Token.ADD -> {
-                    ventaValidator.validarParametrosVenta(event.getParams());
-                    bventa.guardar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Venta registrada correctamente");
-                }
-                case Token.GET -> {
-                    bventa.listar();
-                    tableNotifySuccess(event.getSender(), "Lista de ventas", DVenta.HEADERS,
-                            bventa.listar());
-                }
-                case Token.DELETE -> {
-                    bventa.eliminar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Venta eliminada correctamente");
-                }
-                case Token.MODIFY -> {
-                    List<String> paramsValidation = new ArrayList<>(event.getParams());
-                    paramsValidation.removeFirst(); // Elimina el id de la venta
-                    ventaValidator.validarParametrosVenta(paramsValidation);
-                    bventa.modificar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Venta modificada correctamente");
-                }
-                case Token.VER -> {
-                    bventa.ver(event.getParams());
-                    tableNotifySuccess(event.getSender(), "Venta", DVenta.HEADERS,
-                            bventa.ver(event.getParams()));
-                }
-                case Token.GRAFICA -> {
-                    bventa.listarGrafica();
-                    tableGraficaSuccess(event.getSender(), "Gráfica de Ventas - Ventas por mes",
-                            bventa.listarGrafica());
-                }
-                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso VENTA",
-                        explication, headers2, bventa.ayuda());
-            }
 
-        } catch (NumberFormatException ex) {
-            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
-        } catch (IndexOutOfBoundsException ex) {
-            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
-        } catch (SQLException ex) {
-            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
-        } catch (IllegalArgumentException ex) {
-            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
-        }
-    }
-
-    DeudorValidator DeudorValidator = new DeudorValidator(); // Crear instancia de DeudorValidator
-    @Override
-    public void deudor(TokenEvent event) {
-        // TODO Auto-generated method stub
-        try {
-            switch (event.getAction()) {
-                case Token.ADD -> {
-                    DeudorValidator.validarParametrosDeudor(event.getParams());
-                    bdeudor.guardar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Deudor registrado correctamente");
-                }
-                case Token.GET -> {
-                    bdeudor.listar();
-                    tableNotifySuccess(event.getSender(), "Lista de deudores", DDeudor.HEADERS,
-                            bdeudor.listar());
-                }
-                case Token.DELETE -> {
-                    bdeudor.eliminar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Deudor eliminado correctamente");
-                }
-                case Token.MODIFY -> {
-                    List<String> paramsValidation = new ArrayList<>(event.getParams());
-                    paramsValidation.removeFirst(); // Elimina el id del deudor
-                    DeudorValidator.validarParametrosDeudor(paramsValidation);
-                    bdeudor.modificar(event.getParams());
-                    simpleNotifySuccess(event.getSender(), "Deudor modificado correctamente");
-                }
-                case Token.GRAFICA -> {
-                    bdeudor.listarGrafica();
-                    tableGraficaSuccess(event.getSender(), "Gráfica de Deudores - Deudas por cada usuario",
-                            bdeudor.listarGrafica());
-                }
-                case Token.VER -> {
-                    bdeudor.ver(event.getParams());
-                    tableNotifySuccess(event.getSender(), "Deudor", DDeudor.HEADERS,
-                            bdeudor.ver(event.getParams()));
-                }
-                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso DEUDOR",
-                        explication, headers2, bdeudor.ayuda());
-            }
-
-        } catch (NumberFormatException ex) {
-            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
-        } catch (IndexOutOfBoundsException ex) {
-            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
-        } catch (SQLException ex) {
-            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
-        } catch (IllegalArgumentException ex) {
-            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
-        }
-    }
 
     PedidoValidator pedidoValidator = new PedidoValidator(); // Crear instancia de PedidoValidator
     @Override

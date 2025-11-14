@@ -65,29 +65,11 @@ public class Interpreter implements Runnable{
             case Token.USUARIO:
                 listener.usuario(token_event);
                 break;
-            case Token.PRODUCTO:
-                listener.producto(token_event);
-                break;
-            case Token.OFERTA:
-                listener.oferta(token_event);
-                break;
-            case Token.EMPRESA:
-                listener.empresa(token_event);
-                break;
-            case Token.VENTA:
-                listener.venta(token_event);
-                break;
 
             case Token.SERVICIO:
                 listener.servicio(token_event);
                 break;
-            case Token.INVENTARIO:
-                listener.inventario(token_event);
-                break;
 
-            case Token.DEUDOR:
-                listener.deudor(token_event);
-                break;
             case Token.PEDIDO:
                 listener.pedido(token_event);
                 break;

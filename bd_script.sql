@@ -19,42 +19,42 @@ DROP TABLE IF EXISTS Marca CASCADE;
 -----------------------
 -- Tabla Usuarios
 CREATE TABLE Usuarios (
-                          id SERIAL PRIMARY KEY,
-                          nombre VARCHAR(100),
-                          email VARCHAR(100),
-                          telefono VARCHAR(20),
-                          direccion VARCHAR(255),
-                          tipo VARCHAR(20) CHECK (tipo IN ('propietario', 'cliente', 'mecanico'))
+    id SERIAL PRIMARY KEY,
+    nombre VARCHAR(100),
+    email VARCHAR(100),
+    telefono VARCHAR(20),
+    direccion VARCHAR(255),
+    tipo VARCHAR(20) CHECK (tipo IN ('propietario', 'cliente', 'mecanico'))
 );
 --Tabla Marca
 CREATE TABLE Marca (
-                           id SERIAL PRIMARY KEY,
-                           nombre VARCHAR(100)
+    id SERIAL PRIMARY KEY,
+    nombre VARCHAR(100)
 );
 --Tala Modelo
 CREATE TABLE Modelo (
-                           id SERIAL PRIMARY KEY,
-                           nombre VARCHAR(100)
+    id SERIAL PRIMARY KEY,
+    nombre VARCHAR(100)
 );
 -- Tabla Motor
 CREATE TABLE Motor (
-                           id SERIAL PRIMARY KEY,
-                           marca_id INT,
-                           modelo_id INT,
-                           numero_serie VARCHAR(20),
-                           ano INT,
-                           descripcion TEXT,
-                           FOREIGN KEY (marca_id) REFERENCES Marca(id),
-                           FOREIGN KEY (modelo_id) REFERENCES Modelo(id)
+    id SERIAL PRIMARY KEY,
+    marca_id INT,
+    modelo_id INT,
+    numero_serie VARCHAR(20),
+    ano INT,
+    descripcion TEXT,
+    FOREIGN KEY (marca_id) REFERENCES Marca(id),
+    FOREIGN KEY (modelo_id) REFERENCES Modelo(id)
 
 );
 
 -- Tabla Parte
 CREATE TABLE Parte (
-                             id SERIAL PRIMARY KEY,
-                             motor_id INT,
-                             nombre VARCHAR(20),
-                             FOREIGN KEY (motor_id) REFERENCES Motor(id)
+    id SERIAL PRIMARY KEY,
+    motor_id INT,
+    nombre VARCHAR(20),
+    FOREIGN KEY (motor_id) REFERENCES Motor(id)
 
 );
 CREATE TABLE OrdenTrabajo (

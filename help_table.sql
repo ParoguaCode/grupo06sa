@@ -95,9 +95,9 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 ('CU7: Gestionar Pagos y Facturación', 'Ver Factura', 'factura ver [factura_id]', 'factura ver [1]'),
 ('CU7: Gestionar Pagos y Facturación', 'Reporte de Facturación', 'factura reporte', 'factura reporte'),
 
-('CU8: Gestionar Reportes', 'Listar Reportes', 'reporte mostrar', 'reporte mostrar'),
-('CU8: Gestionar Reportes', 'Registrar Reporte', 'reporte agregar [orden_trabajo_id; fecha_emision; descripcion; estado; observaciones]', 'reporte agregar [1; 2025-11-03; Reporte inicial de revisión general del motor Toyota 1NZ-FE; emitido; Pendiente de entrega al cliente]'),
-('CU8: Gestionar Reportes', 'Editar Reporte', 'reporte modificar [reporte_id; estado; observaciones]', 'reporte modificar [1; entregado; Cliente informado sobre avance del trabajo]'),
-('CU8: Gestionar Reportes', 'Eliminar Reporte', 'reporte eliminar [reporte_id]', 'reporte eliminar [1]'),
-('CU8: Gestionar Reportes', 'Ver Reporte', 'reporte ver [reporte_id]', 'reporte ver [1]');
+('CU8: Reportes y Estadisticas', 'Listar Reportes', 'reporte mostrar', 'reporte mostrar'),
+('CU8: Reportes y Estadisticas', 'Registrar Reporte', 'reporte agregar [orden_trabajo_id; fecha_emision; descripcion; estado; observaciones]', 'reporte agregar [1; 2025-11-03; Reporte inicial de revisión general del motor Toyota 1NZ-FE; emitido; Pendiente de entrega al cliente]'),
+('CU8: Reportes y Estadisticas', 'Editar Reporte', 'reporte modificar [reporte_id; estado; observaciones]', 'reporte modificar [1; entregado; Cliente informado sobre avance del trabajo]'),
+('CU8: Reportes y Estadisticas', 'Eliminar Reporte', 'reporte eliminar [reporte_id]', 'reporte eliminar [1]'),
+('CU8: Reportes y Estadisticas', 'Ver Reporte', 'reporte ver [reporte_id]', 'reporte ver [1]');
 

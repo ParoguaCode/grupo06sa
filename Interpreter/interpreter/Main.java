@@ -155,41 +155,16 @@ public class Main {
 
             }
 
-            @Override
-            public void producto(TokenEvent event) {
 
-            }
-
-            @Override
-            public void oferta(TokenEvent event) {
-
-            }
-
-            @Override
-            public void empresa(TokenEvent event) {
-
-            }
 
             @Override
             public void servicio(TokenEvent event) {
 
             }
 
-            @Override
-            public void inventario(TokenEvent event) {
-
-            }
 
 
-            @Override
-            public void venta(TokenEvent event) {
 
-            }
-
-            @Override
-            public void deudor(TokenEvent event) {
-
-            }
 
             @Override
             public void pedido(TokenEvent tokenEvent) {

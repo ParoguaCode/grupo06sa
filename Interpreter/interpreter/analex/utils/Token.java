@@ -16,22 +16,17 @@ public class Token {
     //Titulos de casos de uso en numero
     
     public static final int USUARIO = 110;
-    public static final int PRODUCTO = 111;
-    public static final int OFERTA = 112;
-    public static final int EMPRESA = 113;
+
 
     public static final int MARCA = 114;
     public static final int MODELO = 115;
 
-    public static final int VENTA = 116;
     public static final int MOTOR = 117;
 
     public static final int SERVICIO = 118;
     public static final int INCIDENCIA = 119;
     public static final int ORDENTRABAJO = 120;
-    public static final int INVENTARIO = 121;
 
-    public static final int DEUDOR = 122;
     public static final int PEDIDO = 123;
     public static final int PARTE = 124;
     public static final int PAGO = 125;
@@ -69,19 +64,14 @@ public class Token {
     //Titulos de casos de uso con string
     
     public static final String LEXEME_USUARIO = "usuario";
-    public static final String LEXEME_PRODUCTO = "producto";
-    public static final String LEXEME_OFERTA = "promocion";
-    public static final String LEXEME_EMPRESA = "empresa";
-    public static final String LEXEME_VENTA = "venta";
+
 
     public static final String LEXEME_SERVICIO = "servicio";
     public static final String LEXEME_INCIDENCIA = "incidencia";
-    public static final String LEXEME_INVENTARIO = "inventario";
 
     // Lexema para OrdenTrabajo
     public static final String LEXEME_ORDENTRABAJO = "ordentrabajo";
 
-    public static final String LEXEME_DEUDOR = "deudor";
     public static final String LEXEME_PEDIDO = "pedido";
 
 
@@ -217,16 +207,7 @@ public class Token {
             //CU
             case USUARIO:
                 return LEXEME_USUARIO;
-            case PRODUCTO:
-                return LEXEME_PRODUCTO;
-            case OFERTA:
-                return LEXEME_OFERTA;
-            case EMPRESA:
-                return LEXEME_EMPRESA;
-            case VENTA:
-                return LEXEME_VENTA;
-            case DEUDOR:
-                return LEXEME_DEUDOR;
+
                 case PEDIDO:
                 return LEXEME_PEDIDO;
 
@@ -236,8 +217,6 @@ public class Token {
                 return LEXEME_INCIDENCIA;
             case ORDENTRABAJO:
                 return LEXEME_ORDENTRABAJO;
-            case INVENTARIO:
-                return LEXEME_INVENTARIO;
 
             case PAGO:
                 return LEXEME_PAGO;
@@ -313,16 +292,7 @@ public class Token {
             //CU 
             case LEXEME_USUARIO:
                 return USUARIO;
-            case LEXEME_PRODUCTO:
-                return PRODUCTO;
-            case LEXEME_OFERTA:
-                return OFERTA;
-            case LEXEME_EMPRESA:
-                return EMPRESA;
-            case LEXEME_VENTA:
-                return VENTA;
-            case LEXEME_DEUDOR:
-                return DEUDOR;
+
             case LEXEME_PEDIDO:
                 return PEDIDO;
 
@@ -332,8 +302,6 @@ public class Token {
                 return INCIDENCIA;
             case LEXEME_ORDENTRABAJO:
                 return ORDENTRABAJO;
-            case LEXEME_INVENTARIO:
-                return INVENTARIO;
 
             case LEXEME_PAGO:
                 return PAGO;
