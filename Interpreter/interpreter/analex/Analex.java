@@ -107,7 +107,7 @@ public class Analex {
     }
     
     private boolean isComa(char c){
-        return c == ';';// , ; | es el simbolo para separar parametros
+        return c == ';';
     }
     
     private boolean isDate(char c){        
