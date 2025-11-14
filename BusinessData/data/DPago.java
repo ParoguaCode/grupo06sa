@@ -48,6 +48,7 @@ public class DPago {
         if(ps.executeUpdate() == 0) {
             throw new SQLException();
         }
+        actualizarEstadoPlanPago(plan_pago_id);
     }
 
     public void modificar(int id, String estado, String referencia) throws SQLException, ParseException {
@@ -59,15 +60,19 @@ public class DPago {
         if(ps.executeUpdate() == 0) {
             throw new SQLException();
         }
+        int planId = obtenerPlanIdPorPago(id);
+        if (planId > 0) actualizarEstadoPlanPago(planId);
     }
 
     public void eliminar(int id) throws SQLException {
+        int planId = obtenerPlanIdPorPago(id);
         String query = "DELETE FROM pago WHERE id=?";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setInt(1, id);
         if(ps.executeUpdate() == 0) {
             throw new SQLException();
         }
+        if (planId > 0) actualizarEstadoPlanPago(planId);
     }
 
     public List<String[]> listar() throws SQLException {
@@ -134,6 +139,46 @@ public class DPago {
         ayudas.add(new String[]{String.valueOf(5), "Listar Pagos", "pago mostrar"});
         ayudas.add(new String[]{String.valueOf(6), "Ver Comandos CU: Pagos", "pago ayuda"});
         return ayudas;
+    }
+
+    private int obtenerPlanIdPorPago(int pagoId) throws SQLException {
+        String q = "SELECT plan_pago_id FROM pago WHERE id=?";
+        PreparedStatement ps = connection.connect().prepareStatement(q);
+        ps.setInt(1, pagoId);
+        ResultSet rs = ps.executeQuery();
+        if (rs.next()) return rs.getInt(1);
+        return -1;
+    }
+
+    private void actualizarEstadoPlanPago(int planId) throws SQLException {
+        int cuotas = 0;
+        String q1 = "SELECT numero_cuotas FROM planpago WHERE id=?";
+        PreparedStatement ps1 = connection.connect().prepareStatement(q1);
+        ps1.setInt(1, planId);
+        ResultSet r1 = ps1.executeQuery();
+        if (r1.next()) cuotas = r1.getInt(1);
+
+        int pagadas = 0;
+        String q2 = "SELECT COUNT(*) FROM pago WHERE plan_pago_id=? AND estado='Pagado'";
+        PreparedStatement ps2 = connection.connect().prepareStatement(q2);
+        ps2.setInt(1, planId);
+        ResultSet r2 = ps2.executeQuery();
+        if (r2.next()) pagadas = r2.getInt(1);
+
+        int restantes = Math.max(cuotas - pagadas, 0);
+        if (pagadas >= cuotas && cuotas > 0) {
+            String upd = "UPDATE planpago SET estado='Completado', fecha_fin=CURRENT_DATE, observacion=? WHERE id=?";
+            PreparedStatement psu = connection.connect().prepareStatement(upd);
+            psu.setString(1, "Plan completado (" + pagadas + " de " + cuotas + ")");
+            psu.setInt(2, planId);
+            psu.executeUpdate();
+        } else {
+            String upd = "UPDATE planpago SET estado='Activo', observacion=? WHERE id=?";
+            PreparedStatement psu = connection.connect().prepareStatement(upd);
+            psu.setString(1, "Cuotas pagadas: " + pagadas + " de " + cuotas + " (restantes " + restantes + ")");
+            psu.setInt(2, planId);
+            psu.executeUpdate();
+        }
     }
 
     public void desconectar() {

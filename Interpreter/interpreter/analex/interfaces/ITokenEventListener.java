@@ -19,6 +19,7 @@ public interface ITokenEventListener {
     void incidencia(TokenEvent event);
     void ordentrabajo(TokenEvent event);
 
+    void reporte(TokenEvent event);
     void pago(TokenEvent event);
     void planpago(TokenEvent event);
     void factura(TokenEvent event);

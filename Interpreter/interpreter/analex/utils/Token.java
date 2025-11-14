@@ -38,6 +38,7 @@ public class Token {
     public static final int HELP = 126;
     public static final int PLANPAGO = 127;
     public static final int FACTURA = 128;
+    public static final int REPORTE = 129;
     
     
     //ajustar de acuerdo a sus acciones con valores entre 200 a 299
@@ -87,6 +88,7 @@ public class Token {
     public static final String LEXEME_PAGO = "pago";
     public static final String LEXEME_PLANPAGO = "planpago";
     public static final String LEXEME_FACTURA = "factura";
+    public static final String LEXEME_REPORTE = "reporte";
     public static final String LEXEME_HELP = "help";
     
     // Guadalupe
@@ -254,6 +256,8 @@ public class Token {
                 return LEXEME_MOTOR;
             case PARTE:
                 return LEXEME_PARTE;
+            case REPORTE:
+                return LEXEME_REPORTE;
 
 //---------------------------
 

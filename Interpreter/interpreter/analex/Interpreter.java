@@ -123,6 +123,9 @@ public class Interpreter implements Runnable{
             case Token.ORDENTRABAJO:
                 listener.ordentrabajo(token_event);
                 break;
+            case Token.REPORTE:
+                listener.reporte(token_event);
+                break;
 //---------------------------
         }
         

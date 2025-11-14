@@ -269,3 +269,160 @@ VALUES
 INSERT INTO Factura (pago_id, numero_factura, monto_total, descripcion, estado, nro_autorizacion)
 VALUES
     (1, 'FAC-1001', 250.00, 'Primera cuota de reparación de motor BMW 5S-FE', 'Emitida', 'AUTH-XYZ-001');
+
+-- ============================================
+-- TABLA: Reporte
+-- Relacionada solo con OrdenTrabajo
+-- ============================================
+
+-- Eliminar si ya existe
+DROP TABLE IF EXISTS Reporte CASCADE;
+
+-- Crear tabla Reporte
+CREATE TABLE Reporte (
+    id SERIAL PRIMARY KEY,
+    orden_trabajo_id INT NOT NULL UNIQUE, -- Relación 1:1 con OrdenTrabajo
+    fecha_emision DATE NOT NULL DEFAULT CURRENT_DATE,
+    descripcion TEXT NOT NULL,
+    estado VARCHAR(20) NOT NULL CHECK (estado IN ('emitido', 'entregado', 'cerrado')),
+    observaciones TEXT,
+
+    FOREIGN KEY (orden_trabajo_id) REFERENCES OrdenTrabajo(id)
+);
+
+-- ============================================
+-- DATOS DE EJEMPLO
+-- ============================================
+
+INSERT INTO Reporte (orden_trabajo_id, fecha_emision, descripcion, estado, observaciones)
+VALUES
+    (1, '2025-11-03', 'Reporte inicial de revisión general del motor Toyota 1NZ-FE', 'emitido', 'Pendiente de entrega al cliente'),
+    (2, '2025-11-04', 'Reporte técnico de reemplazo de culata motor Ford 2ZR-FE', 'entregado', 'Cliente informado sobre avance del trabajo'),
+    (3, '2025-11-05', 'Reporte parcial reparación motor BMW 5S-FE', 'emitido', 'Trabajo en progreso, falta comprobación final'),
+    (5, '2025-11-06', 'Reporte final cambio de empaques motor Chevrolet HR16', 'cerrado', 'Trabajo finalizado y entregado');
+
+-- Más usuarios (clientes y mecánicos)
+INSERT INTO Usuarios (nombre, email, telefono, direccion, tipo) VALUES
+('Carlos Ruiz', 'carlosr@example.com', '555-9876', 'Av. Principal 567', 'cliente'),
+('Sofia Mendez', 'sofiam@example.com', '555-6543', 'Calle 8 890', 'cliente'),
+('Roberto Silva', 'robertos@example.com', '555-3210', 'Av. Central 432', 'mecanico'),
+('Ana Flores', 'anaf@example.com', '555-7890', 'Calle 15 678', 'cliente'),
+('Diego Castro', 'diegoc@example.com', '555-4567', 'Av. Norte 234', 'cliente'),
+('Elena Vargas', 'elenav@example.com', '555-8901', 'Calle Sur 567', 'mecanico'),
+('Miguel Ramos', 'miguelr@example.com', '555-2346', 'Av. Este 890', 'cliente'),
+('Laura Díaz', 'laurad@example.com', '555-5679', 'Calle Oeste 123', 'cliente');
+
+-- Más marcas y modelos
+INSERT INTO Marca (nombre) VALUES
+('Mazda'),
+('Volkswagen'),
+('Hyundai'),
+('Kia');
+
+INSERT INTO Modelo (nombre) VALUES
+('SKYACTIV-G'),
+('EA888'),
+('Gamma'),
+('Theta II');
+
+-- Más motores
+INSERT INTO Motor (marca_id, modelo_id, numero_serie, ano, descripcion) VALUES
+(7, 7, 'STU7890123', 2020, 'Motor Mazda SKYACTIV-G de 2.0L'),
+(8, 8, 'VWX8901234', 2021, 'Motor Volkswagen EA888 de 2.0L'),
+(9, 9, 'YZA9012345', 2019, 'Motor Hyundai Gamma de 1.6L'),
+(10, 10, 'BCD0123456', 2022, 'Motor Kia Theta II de 2.4L');
+
+-- Más órdenes de trabajo (variando estados, fechas y totales)
+INSERT INTO OrdenTrabajo (cliente_id, mecanico_id, estado, fecha_inicio, fecha_fin, descripcion, total) VALUES
+-- Septiembre 2025
+(6, 3, 'terminado', '2025-09-05', '2025-09-12', 'Mantenimiento completo motor Mazda', 320.00),
+(7, 8, 'terminado', '2025-09-10', '2025-09-18', 'Reparación sistema de refrigeración', 480.00),
+(9, 11, 'terminado', '2025-09-15', '2025-09-20', 'Cambio de bomba de aceite', 280.00),
+(10, 3, 'cancelado', '2025-09-20', '2025-09-21', 'Cliente desistió del servicio', 0.00),
+
+-- Octubre 2025
+(11, 8, 'terminado', '2025-10-01', '2025-10-08', 'Rectificación de motor Volkswagen', 920.00),
+(12, 11, 'terminado', '2025-10-05', '2025-10-10', 'Cambio de pistones y anillos', 650.00),
+(6, 3, 'terminado', '2025-10-12', '2025-10-18', 'Reparación de culata Hyundai', 520.00),
+(7, 8, 'cancelado', '2025-10-15', '2025-10-16', 'Presupuesto muy elevado', 0.00),
+(9, 11, 'terminado', '2025-10-20', '2025-10-25', 'Mantenimiento preventivo 80,000 km', 380.00),
+
+-- Noviembre 2025 (mes actual)
+(10, 3, 'terminado', '2025-11-01', '2025-11-05', 'Cambio de banda de distribución', 420.00),
+(11, 8, 'en_progreso', '2025-11-03', NULL, 'Reparación mayor de motor Kia', 750.00),
+(12, 11, 'en_progreso', '2025-11-06', NULL, 'Diagnóstico y reparación de fallas', 300.00),
+(6, 3, 'pendiente', '2025-11-08', NULL, 'Revisión pre-compra de motor', 0.00),
+(7, 8, 'pendiente', '2025-11-10', NULL, 'Mantenimiento 50,000 km', 0.00),
+(9, 11, 'en_progreso', '2025-11-11', NULL, 'Cambio de empaquetadura completa', 580.00),
+(10, 3, 'terminado', '2025-11-07', '2025-11-12', 'Limpieza de inyectores', 180.00);
+
+-- Servicios para las nuevas órdenes
+INSERT INTO Servicio (motor_id, orden_trabajo_id, nombre, descripcion, costo) VALUES
+(7, 8, 'Mantenimiento 100k', 'Cambio de aceite, filtros y revisión general', 320.00),
+(8, 9, 'Reparación refrigeración', 'Cambio de radiador y termostato', 480.00),
+(9, 10, 'Cambio bomba aceite', 'Incluye empaque y mano de obra', 280.00),
+(10, 12, 'Rectificación completa', 'Rectificación de cilindros y cambio de camisas', 920.00),
+(1, 13, 'Cambio pistones', 'Incluye anillos y pernos', 650.00),
+(9, 14, 'Reparación culata', 'Rectificación y cambio de válvulas', 520.00),
+(3, 16, 'Mantenimiento preventivo', 'Revisión completa de 20 puntos', 380.00),
+(10, 17, 'Cambio banda distribución', 'Incluye tensor y polea', 420.00),
+(2, 18, 'Reparación mayor', 'Incluye múltiples componentes', 750.00),
+(4, 19, 'Diagnóstico computarizado', 'Escaneo y corrección de fallas', 300.00),
+(7, 22, 'Cambio empaquetadura', 'Kit completo de empaques', 580.00),
+(8, 23, 'Limpieza inyectores', 'Limpieza ultrasónica', 180.00);
+
+-- Incidencias adicionales
+INSERT INTO Incidencia (descripcion, fecha, estado, orden_trabajo_id) VALUES
+('Motor no enciende', '2025-09-05', 'Cerrado', 8),
+('Temperatura elevada', '2025-09-10', 'Cerrado', 9),
+('Presión de aceite baja', '2025-09-15', 'Cerrado', 10),
+('Vibración excesiva', '2025-10-01', 'Cerrado', 12),
+('Humo azul por escape', '2025-10-05', 'Cerrado', 13),
+('Ruido metálico', '2025-10-12', 'Cerrado', 14),
+('Pérdida de potencia gradual', '2025-10-20', 'Cerrado', 16),
+('Falla intermitente', '2025-11-01', 'Cerrado', 17),
+('Consumo alto de combustible', '2025-11-03', 'En reparación', 18),
+('Sensor de oxígeno defectuoso', '2025-11-06', 'En reparación', 19),
+('Fuga de refrigerante', '2025-11-11', 'En reparación', 22);
+
+-- Planes de pago adicionales
+INSERT INTO PlanPago (orden_trabajo_id, monto_total, numero_cuotas, monto_por_cuota, fecha_inicio, fecha_fin, estado, observacion) VALUES
+(12, 920.00, 3, 306.67, '2025-10-01', '2025-12-01', 'Completado', 'Plan completado exitosamente'),
+(13, 650.00, 2, 325.00, '2025-10-05', '2025-11-05', 'Completado', 'Pagado en tiempo'),
+(14, 520.00, 2, 260.00, '2025-10-12', '2025-11-12', 'Activo', 'Una cuota pendiente'),
+(18, 750.00, 3, 250.00, '2025-11-03', '2026-01-03', 'Activo', 'Todas las cuotas pendientes');
+
+-- Pagos adicionales
+INSERT INTO Pago (plan_pago_id, numero_cuota, monto, fecha_pago, metodo_pago, estado, referencia) VALUES
+-- Plan 2 (completado)
+(2, 1, 306.67, '2025-10-08', 'Efectivo', 'Pagado', 'PAG-001'),
+(2, 2, 306.67, '2025-11-01', 'Transferencia', 'Pagado', 'TRX-002'),
+(2, 3, 306.66, '2025-11-15', 'Tarjeta', 'Pagado', 'TRJ-001'),
+-- Plan 3 (completado)
+(3, 1, 325.00, '2025-10-10', 'Efectivo', 'Pagado', 'PAG-002'),
+(3, 2, 325.00, '2025-11-05', 'Efectivo', 'Pagado', 'PAG-003'),
+-- Plan 4 (activo)
+(4, 1, 260.00, '2025-10-18', 'Transferencia', 'Pagado', 'TRX-003'),
+(4, 2, 260.00, NULL, NULL, 'Pendiente', NULL),
+-- Plan 5 (activo)
+(5, 1, 250.00, NULL, NULL, 'Pendiente', NULL),
+(5, 2, 250.00, NULL, NULL, 'Pendiente', NULL),
+(5, 3, 250.00, NULL, NULL, 'Pendiente', NULL);
+
+-- Facturas adicionales
+INSERT INTO Factura (pago_id, numero_factura, monto_total, descripcion, estado, nro_autorizacion) VALUES
+(5, 'FAC-1002', 306.67, 'Primera cuota rectificación motor VW', 'Emitida', 'AUTH-001'),
+(6, 'FAC-1003', 306.67, 'Segunda cuota rectificación motor VW', 'Emitida', 'AUTH-002'),
+(7, 'FAC-1004', 306.66, 'Tercera cuota rectificación motor VW', 'Emitida', 'AUTH-003'),
+(8, 'FAC-1005', 325.00, 'Primera cuota cambio pistones', 'Emitida', 'AUTH-004'),
+(9, 'FAC-1006', 325.00, 'Segunda cuota cambio pistones', 'Emitida', 'AUTH-005'),
+(10, 'FAC-1007', 260.00, 'Primera cuota reparación Hyundai', 'Emitida', 'AUTH-006');
+
+-- Reportes adicionales
+INSERT INTO Reporte (orden_trabajo_id, fecha_emision, descripcion, estado, observaciones) VALUES
+(8, '2025-09-13', 'Reporte final mantenimiento Mazda', 'cerrado', 'Trabajo completado satisfactoriamente'),
+(9, '2025-09-19', 'Reporte reparación sistema refrigeración', 'cerrado', 'Sistema funcionando correctamente'),
+(12, '2025-10-09', 'Reporte rectificación Volkswagen', 'cerrado', 'Motor rectificado con éxito'),
+(13, '2025-10-11', 'Reporte cambio de pistones', 'cerrado', 'Trabajo finalizado según especificaciones'),
+(17, '2025-11-13', 'Reporte cambio banda distribución', 'entregado', 'Cliente satisfecho con el resultado'),
+(18, '2025-11-12', 'Reporte parcial reparación Kia', 'emitido', 'Trabajo en progreso, 70% completado');

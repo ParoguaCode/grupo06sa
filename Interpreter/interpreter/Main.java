@@ -222,6 +222,10 @@ public class Main {
 
             }
             @Override
+            public void reporte(TokenEvent event) {
+
+            }
+            @Override
             public void planpago(TokenEvent tokenEvent){
                 
             }

@@ -60,10 +60,12 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     private final BOrdenTrabajo bordentrabajo;
     private final BServicio bservicio;
     private final BIncidencia bincidencia;
+    private final BReporte breporte;
 
     private final OrdenTrabajoValidator ordentrabajoValidator;
     private final ServicioValidator servicioValidator;
     private final IncidenciaValidator incidenciaValidator;
+    private final ReporteValidator reporteValidator;
 
     String[] headers2 = { "NRO", "ACCION", "COMANDO" };
     String explication = "Para Realizar una peticion debes seguir la siguiente estructura: CASO_USO ACCION [PARAMETRO1; PARAMETRO2] \n"
@@ -99,11 +101,55 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         bordentrabajo = new BOrdenTrabajo();
         bservicio = new BServicio();
         bincidencia = new BIncidencia();
+        breporte = new BReporte();
 
         ordentrabajoValidator = new OrdenTrabajoValidator();
         servicioValidator = new ServicioValidator();
         incidenciaValidator = new IncidenciaValidator();
+        reporteValidator = new ReporteValidator();
 
+    }
+
+    @Override
+    public void reporte(TokenEvent event) {
+        try {
+            switch (event.getAction()) {
+                case Token.ADD -> {
+                    reporteValidator.validarParametrosAgregar(event.getParams());
+                    breporte.guardar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Reporte registrado correctamente");
+                }
+                case Token.MODIFY -> {
+                    java.util.List<String> paramsValidation = new java.util.ArrayList<>(event.getParams());
+                    paramsValidation.removeFirst();
+                    reporteValidator.validarParametrosModificar(paramsValidation);
+                    breporte.modificar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Reporte modificado correctamente");
+                }
+                case Token.DELETE -> {
+                    breporte.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Reporte eliminado correctamente");
+                }
+                case Token.VER -> {
+                    breporte.ver(event.getParams());
+                    tableNotifySuccess(event.getSender(), "Reporte", DReporte.HEADERS,
+                            breporte.ver(event.getParams()));
+                }
+                case Token.GET -> {
+                    breporte.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de reportes", DReporte.HEADERS,
+                            breporte.listar());
+                }
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso REPORTE",
+                        explication, headers2, (java.util.ArrayList<String[]>) breporte.ayuda());
+            }
+        } catch (NumberFormatException ex) {
+            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
+        } catch (SQLException exes) {
+            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
+        } catch (IndexOutOfBoundsException ex) {
+            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
+        }
     }
 
     @Override

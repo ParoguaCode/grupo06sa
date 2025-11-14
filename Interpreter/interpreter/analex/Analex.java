@@ -24,6 +24,7 @@ public class Analex {
     private String ac;
     private Token R;
     private TSParams tsp;// Necesitamos las demas tablas de memorias
+    private boolean firstToken;
     
     public Analex(String cinta) throws UnsupportedEncodingException{
         //this.cinta = new Cinta(cinta);
@@ -35,6 +36,7 @@ public class Analex {
     public void init(){
         cinta.init();
         tsp.init();// contruyo de nuevo las tablas
+        firstToken = true;
         dt();        
     }
     
@@ -160,7 +162,13 @@ public class Analex {
                     break;
 
                 case 2:
-                    R = new Token(ac);
+                    if (firstToken && "reporte".equalsIgnoreCase(ac)) {
+                        R = new Token(Token.CU, Token.REPORTE);
+                        firstToken = false;
+                    } else {
+                        R = new Token(ac);
+                        if (firstToken) firstToken = false;
+                    }
                     System.out.println("[Analex] Creando token con lexema: '" + ac + "' -> Token name: " + R.getName() + ", attribute: " + R.getAttribute());
                     return;
                     
