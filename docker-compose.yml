@@ -20,8 +20,8 @@ services:
       - data-ferreteria:/var/lib/postgresql/data
     environment:
       POSTGRES_PASSWORD: grup017grup017*
-      POSTGRES_USER: grupo17sa
-      POSTGRES_DB: db_grupo17sa
+      POSTGRES_USER: grupo06sa
+      POSTGRES_DB: db_grupo06sa
 
 volumes:
     data-ferreteria:
