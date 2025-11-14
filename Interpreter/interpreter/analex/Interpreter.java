@@ -65,29 +65,11 @@ public class Interpreter implements Runnable{
             case Token.USUARIO:
                 listener.usuario(token_event);
                 break;
-            case Token.PRODUCTO:
-                listener.producto(token_event);
-                break;
-            case Token.OFERTA:
-                listener.oferta(token_event);
-                break;
-            case Token.EMPRESA:
-                listener.empresa(token_event);
-                break;
-            case Token.VENTA:
-                listener.venta(token_event);
-                break;
 
             case Token.SERVICIO:
                 listener.servicio(token_event);
                 break;
-            case Token.INVENTARIO:
-                listener.inventario(token_event);
-                break;
 
-            case Token.DEUDOR:
-                listener.deudor(token_event);
-                break;
             case Token.PEDIDO:
                 listener.pedido(token_event);
                 break;
@@ -95,9 +77,38 @@ public class Interpreter implements Runnable{
             case Token.PAGO:
                 listener.pago(token_event);
                 break;
+            case Token.PLANPAGO:
+                listener.planpago(token_event);
+                break;
+            case Token.FACTURA:
+                listener.factura(token_event);
+                break;
             case Token.HELP:
                 listener.help(token_event);
                 break;
+                // Guadalupe
+            case Token.MARCA:
+                listener.marca(token_event);
+                break;
+            case Token.MODELO:
+                listener.modelo(token_event);
+                break;
+            case Token.MOTOR:
+                listener.motor(token_event);
+                break;
+            case Token.PARTE:
+                listener.parte(token_event);
+                break;
+            case Token.INCIDENCIA:
+                listener.incidencia(token_event);
+                break;
+            case Token.ORDENTRABAJO:
+                listener.ordentrabajo(token_event);
+                break;
+            case Token.REPORTE:
+                listener.reporte(token_event);
+                break;
+//---------------------------
         }
         
     }
@@ -113,6 +124,7 @@ public class Interpreter implements Runnable{
     @Override
     public void run() {
         try {
+            System.out.println("[Interpreter] Comando recibido: '" + command + "'");
             analex = new Analex(command);
         } catch (UnsupportedEncodingException ex) {
             Logger.getLogger(Interpreter.class.getName()).log(Level.SEVERE, null, ex);
@@ -131,12 +143,15 @@ public class Interpreter implements Runnable{
             switch (token.getName()) {
                 case Token.CU:
                     token_command.setName(token.getAttribute());// id del CU
+                    System.out.println("[Interpreter] Token CU: " + token.getAttribute());
                     break;
                 case Token.ACTION:
                     token_command.setAction(token.getAttribute());// id de la accion
+                    System.out.println("[Interpreter] Token ACTION: " + token.getAttribute());
                     break;
                 case Token.PARAMS:
                     token_command.addParams(token.getAttribute());// la posicion del parametro en el tsp
+                    System.out.println("[Interpreter] Token PARAMS: " + token.getAttribute());
                     break;
                 default:
                     break;
@@ -145,12 +160,14 @@ public class Interpreter implements Runnable{
         }
         
         if(token.getName() == Token.END){
+            System.out.println("[Interpreter] Análisis exitoso del comando: " + command);
             try {
                 filterEvent(token_command);// se analizo el comando con exito
             } catch (SQLException | ParseException e) {
                 throw new RuntimeException(e);
             }
         } else if(token.getName() == Token.ERROR){
+            System.out.println("[Interpreter] ERROR detectado: " + analex.lexeme());
             tokenError(token, analex.lexeme()); // se produjo un error en el analisis
         }
         

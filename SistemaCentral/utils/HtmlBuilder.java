@@ -16,7 +16,7 @@ public class HtmlBuilder {
     private static final String BODY_OPEN = "<body>";
     private static final String BODY_CLOSE = "</body>";
 
-    private static final String LOGO = "https://i.postimg.cc/fy0bbq93/temp-Imagetn-Q8-V5.avif";
+    private static final String LOGO = "https://i.ibb.co/NdF8pmpk/Torner-a-Rectificaciones-2.png";
     private static final String QR_CODE = "https://i.ibb.co/RHTys7W/Whats-App-Image-2024-10-18-at-17-15-37.jpg";
 
     public static String generateTableHelp(String title, String explanation, String[] headers, List<String[]> data) {
@@ -148,6 +148,52 @@ public class HtmlBuilder {
                 + "</div>";
 
         return insertInHtml(graficas);
+    }
+
+    public static String generateBarChart(String title, List<String[]> data) {
+        StringBuilder labels = new StringBuilder();
+        StringBuilder values = new StringBuilder();
+        for (String[] element : data) {
+            labels.append("'").append(element[0]).append("',");
+            values.append(element[1]).append(",");
+        }
+        String labelsStr = labels.substring(0, labels.length() - 1);
+        String valuesStr = values.substring(0, values.length() - 1);
+        String chartConfig = "{type:'bar',data:{labels:[" + labelsStr + "],datasets:[{label:'Cantidad',data:[" + valuesStr + "]}]},options:{legend:{display:false}}}";
+        try {
+            String encoded = URLEncoder.encode(chartConfig, "UTF-8");
+            String html = "<div style=\"border: 2px solid #003366; padding: 20px; background-color: #ffffff; color: #003366; border-radius: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); max-width: 800px; margin: 0 auto; text-align: center;\">"
+                    + "<center><img src=\"" + LOGO + "\" alt=\"Logo\" style=\"width: 225px; height: 225px;\">"
+                    + "<h2 style=\"color: #003366; font-size: 24px;\">" + title + "</h2></center>"
+                    + "<div><img src=\"https://quickchart.io/chart?c=" + encoded + "\" style=\"max-width: 100%; height: auto;\"></div>"
+                    + "</div>";
+            return insertInHtml(html);
+        } catch (UnsupportedEncodingException e) {
+            return "";
+        }
+    }
+
+    public static String generateLineChart(String title, List<String[]> data) {
+        StringBuilder labels = new StringBuilder();
+        StringBuilder values = new StringBuilder();
+        for (String[] element : data) {
+            labels.append("'").append(element[0]).append("',");
+            values.append(element[1]).append(",");
+        }
+        String labelsStr = labels.substring(0, labels.length() - 1);
+        String valuesStr = values.substring(0, values.length() - 1);
+        String chartConfig = "{type:'line',data:{labels:[" + labelsStr + "],datasets:[{label:'Total',fill:true,data:[" + valuesStr + "]}]},options:{legend:{display:false}}}";
+        try {
+            String encoded = URLEncoder.encode(chartConfig, "UTF-8");
+            String html = "<div style=\"border: 2px solid #003366; padding: 20px; background-color: #ffffff; color: #003366; border-radius: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); max-width: 800px; margin: 0 auto; text-align: center;\">"
+                    + "<center><img src=\"" + LOGO + "\" alt=\"Logo\" style=\"width: 225px; height: 225px;\">"
+                    + "<h2 style=\"color: #003366; font-size: 24px;\">" + title + "</h2></center>"
+                    + "<div><img src=\"https://quickchart.io/chart?c=" + encoded + "\" style=\"max-width: 100%; height: auto;\"></div>"
+                    + "</div>";
+            return insertInHtml(html);
+        } catch (UnsupportedEncodingException e) {
+            return "";
+        }
     }
 
     private static String insertInHtml(String data) {

@@ -20,50 +20,88 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 ('CU1: Gestionar Usuarios', 'Ver Usuario', 'usuario ver [usuario_id]', 'usuario ver [1]'),
 ('CU1: Gestionar Usuarios', 'Reporte de Usuario', 'usuario reporte', 'usuario reporte'),
 
--- CU2: Gestionar Productos
-('CU2: Gestionar Productos', 'Listar Productos', 'producto mostrar', 'producto mostrar'),
-('CU2: Gestionar Productos', 'Registrar Producto', 'producto agregar [proveedor_id; nombre; descripcion; precio; stock]', 'producto agregar [3; Martillo; Martillo de acero forjado; 12.50; 100]'),
-('CU2: Gestionar Productos', 'Editar Producto', 'producto modificar [producto_id; proveedor_id; nombre; descripcion; precio; stock]', 'producto modificar [1; 3; Martillo; Martillo reforzado; 13.00; 120]'),
-('CU2: Gestionar Productos', 'Eliminar Producto', 'producto eliminar [producto_id]', 'producto eliminar [1]'),
-('CU2: Gestionar Productos', 'Ver Producto', 'producto ver [producto_id]', 'producto ver [1]'),
-('CU2: Gestionar Productos', 'Reporte de Productos', 'producto reporte', 'producto reporte'),
+-- Gestionar Marcas
+('CU2: Gestionar Marcas', 'Listar Marcas', 'marca mostrar', 'marca mostrar'),
+('CU2: Gestionar Marcas', 'Registrar Marca', 'marca agregar [nombre]', 'marca agregar [Toyota]'),
+('CU2: Gestionar Marcas', 'Editar Marca', 'marca modificar [marca_id; nombre]', 'marca modificar [1; Honda]'),
+('CU2: Gestionar Marcas', 'Eliminar Marca', 'marca eliminar [marca_id]', 'marca eliminar [1]'),
+('CU2: Gestionar Marcas', 'Ver Marca', 'marca ver [marca_id]', 'marca ver [1]'),
+('CU2: Gestionar Marcas', 'Reporte de Marca', 'marca reporte', 'marca reporte'),
 
--- CU3: Gestionar Inventarios
-('CU3: Gestionar Inventarios', 'Listar Inventarios', 'inventario mostrar', 'inventario mostrar'),
-('CU3: Gestionar Inventarios', 'Registrar Inventario', 'inventario agregar [producto_id; cantidad; tipo_movimiento; fecha_movimiento]', 'inventario agregar [1; 10; entrada; 2024-10-01]'),
-('CU3: Gestionar Inventarios', 'Editar Inventario', 'inventario modificar [inventario_id; producto_id; cantidad; tipo_movimiento; fecha_movimiento]', 'inventario modificar [1; 1; 15; salida; 2024-10-02]'),
-('CU3: Gestionar Inventarios', 'Eliminar Inventario', 'inventario eliminar [inventario_id]', 'inventario eliminar [1]'),
-('CU3: Gestionar Inventarios', 'Ver Inventario', 'inventario ver [inventario_id]', 'inventario ver [1]'),
-('CU3: Gestionar Inventarios', 'Reporte de Inventarios', 'inventario reporte', 'inventario reporte'),
+-- Gestionar Modelos
+('CU2: Gestionar Modelos', 'Listar Modelos', 'modelo mostrar', 'modelo mostrar'),
+('CU2: Gestionar Modelos', 'Registrar Modelo', 'modelo agregar [nombre]', 'modelo agregar [Civic]'),
+('CU2: Gestionar Modelos', 'Editar Modelo', 'modelo modificar [modelo_id; nombre]', 'modelo modificar [1; Accord]'),
+('CU2: Gestionar Modelos', 'Eliminar Modelo', 'modelo eliminar [modelo_id]', 'modelo eliminar [1]'),
+('CU2: Gestionar Modelos', 'Ver Modelo', 'modelo ver [modelo_id]', 'modelo ver [1]'),
+('CU2: Gestionar Modelos', 'Reporte de Modelo', 'modelo reporte', 'modelo reporte'),
 
--- CU4: Gestionar Deudores
-('CU4: Gestionar Deudores', 'Listar Deudores', 'deudor mostrar', 'deudor mostrar'),
-('CU4: Gestionar Deudores', 'Registrar Deudor', 'deudor agregar [usuario_id; deuda; fecha_deuda]', 'deudor agregar [1; 100.00; 2024-10-05]'),
-('CU4: Gestionar Deudores', 'Editar Deudor', 'deudor modificar [deudor_id; usuario_id; deuda; fecha_deuda]', 'deudor modificar [1; 1; 200.00; 2024-10-06]'),
-('CU4: Gestionar Deudores', 'Eliminar Deudor', 'deudor eliminar [deudor_id]', 'deudor eliminar [1]'),
-('CU4: Gestionar Deudores', 'Ver Deudor', 'deudor ver [deudor_id]', 'deudor ver [1]'),
-('CU4: Gestionar Deudores', 'Reporte de Deudores', 'deudor reporte', 'deudor reporte'),
+-- CU2: Gestionar Motor
+('CU2: Gestionar Motor', 'Listar Motores', 'motor mostrar', 'motor mostrar'),
+('CU2: Gestionar Motor', 'Registrar Motor', 'motor agregar [marca_id; modelo_id; numero_serie; ano; descripcion]', 'motor agregar [1; 2; XYZ9876543; 2023; Motor Toyota 2ZR-FE de 1.8L]'),
+('CU2: Gestionar Motor', 'Editar Motor', 'motor modificar [motor_id; marca_id; modelo_id; numero_serie; ano; descripcion]', 'motor modificar [1; 1; 2; XYZ9876543; 2023; Motor Toyota 2ZR-FE actualizado]'),
+('CU2: Gestionar Motor', 'Eliminar Motor', 'motor eliminar [motor_id]', 'motor eliminar [1]'),
+('CU2: Gestionar Motor', 'Ver Motor', 'motor ver [motor_id]', 'motor ver [1]'),
+('CU2: Gestionar Motor', 'Reporte de Motores', 'motor reporte', 'motor reporte'),
 
--- CU5: Gestionar Pedidos
-('CU5: Gestionar Pedidos', 'Listar Pedidos', 'pedido mostrar', 'pedido mostrar'),
-('CU5: Gestionar Pedidos', 'Registrar Pedido', 'pedido agregar [usuario_id; producto_id; cantidad; fecha_pedido; estado]', 'pedido agregar [1; 1; 2; 2024-10-01; pendiente]'),
-('CU5: Gestionar Pedidos', 'Editar Pedido', 'pedido modificar [pedido_id; usuario_id; producto_id; cantidad; fecha_pedido; estado]', 'pedido modificar [1; 1; 1; 3; 2024-10-02; completado]'),
-('CU5: Gestionar Pedidos', 'Eliminar Pedido', 'pedido eliminar [pedido_id]', 'pedido eliminar [1]'),
-('CU5: Gestionar Pedidos', 'Ver Pedido', 'pedido ver [pedido_id]', 'pedido ver [1]'),
-('CU5: Gestionar Pedidos', 'Reporte de Pedidos', 'pedido reporte', 'pedido reporte'),
+-- CU3: Gestionar Partes
+('CU3: Gestionar Partes', 'Listar Partes', 'parte mostrar', 'parte mostrar'),
+('CU3: Gestionar Partes', 'Registrar Parte', 'parte agregar [motor_id; nombre]', 'parte agregar [1; Bomba de agua]'),
+('CU3: Gestionar Partes', 'Editar Parte', 'parte modificar [parte_id; motor_id; nombre]', 'parte modificar [1; 1; Bomba]'),
+('CU3: Gestionar Partes', 'Eliminar Parte', 'parte eliminar [parte_id]', 'parte eliminar [1]'),
+('CU3: Gestionar Partes', 'Ver Parte', 'parte ver [parte_id]', 'parte ver [1]'),
+('CU3: Gestionar Partes', 'Reporte de Partes', 'parte reporte', 'parte reporte'),
 
--- CU6: Gestionar Ventas
-('CU6: Gestionar Ventas', 'Listar Ventas', 'venta mostrar', 'venta mostrar'),
-('CU6: Gestionar Ventas', 'Registrar Venta', 'venta agregar [pedido_id; fecha_venta; direccion_envio; monto_total]', 'venta agregar [1; 2024-10-02; Av. Libertador 123; 25.00]'),
-('CU6: Gestionar Ventas', 'Editar Venta', 'venta modificar [venta_id; pedido_id; fecha_venta; direccion_envio; monto_total]', 'venta modificar [1; 1; 2024-10-03; Av. Libertador 456; 26.00]'),
-('CU6: Gestionar Ventas', 'Eliminar Venta', 'venta eliminar [venta_id]', 'venta eliminar [1]'),
-('CU6: Gestionar Ventas', 'Ver Venta', 'venta ver [venta_id]', 'venta ver [1]'),
-('CU6: Gestionar Ventas', 'Reporte de Ventas', 'venta reporte', 'venta reporte'),
+-- CU4: Gestionar Servicios
+('CU4: Gestionar Servicios', 'Listar Servicios', 'servicio mostrar', 'servicio mostrar'),
+('CU4: Gestionar Servicios', 'Registrar Servicio', 'servicio agregar [orden_id; descripcion; precio]', 'servicio agregar [1; cambio de valvulas; 150]'),
+('CU4: Gestionar Servicios', 'Editar Servicio', 'servicio modificar [servicio_id; orden_id; descripcion; precio]', 'servicio modificar [1; 1; cambio de valvulas; 200]'),
+('CU4: Gestionar Servicios', 'Eliminar Servicio', 'servicio eliminar [servicio_id]', 'servicio eliminar [1]'),
+('CU4: Gestionar Servicios', 'Ver Servicio', 'servicio ver [servicio_id]', 'servicio ver [2]'),
+('CU4: Gestionar Servicios', 'Reporte de Servicios', 'servicio reporte', 'servicio reporte'),
 
--- CU7: Gestionar Pagos
-('CU7: Gestionar Pagos', 'Listar Pagos', 'pago mostrar', 'pago mostrar'),
-('CU7: Gestionar Pagos', 'Registrar Pago', 'pago agregar [venta_id; monto; fecha; metodo_pago]', 'pago agregar [1; 25.00; 2024-10-02; efectivo]'),
-('CU7: Gestionar Pagos', 'Editar Pago', 'pago modificar [pago_id; venta_id; monto; fecha; metodo_pago]', 'pago modificar [1; 1; 30.00; 2024-10-03; tarjeta]'),
-('CU7: Gestionar Pagos', 'Eliminar Pago', 'pago eliminar [pago_id]', 'pago eliminar [1]'),
-('CU7: Gestionar Pagos', 'Ver Pago', 'pago ver [pago_id]', 'pago ver [1]'),
-('CU7: Gestionar Pagos', 'Reporte de Pagos', 'pago reporte', 'pago reporte');
+-- CU5: Gestionar OrdenTrabajos
+('CU5: Gestionar OrdenTrabajos', 'Listar OrdenTrabajos', 'ordentrabajo mostrar', 'ordentrabajo mostrar'),
+('CU5: Gestionar OrdenTrabajos', 'Registrar OrdenTrabajo', 'ordentrabajo agregar [cliente_id; mecanico_id; descripcion]', 'ordentrabajo agregar [1; 3; cepillado culata]'),
+('CU5: Gestionar OrdenTrabajos', 'Editar OrdenTrabajo', 'ordentrabajo modificar [orden_id; cliente_id; mecanico_id; estado; descripcion]"', 'ordentrabajo modificar [1;5; 3;en_progreso;cambio de culata]'),
+('CU5: Gestionar OrdenTrabajos', 'Eliminar OrdenTrabajo', 'ordentrabajo eliminar [orden_id]', 'ordentrabajo eliminar [1]'),
+('CU5: Gestionar OrdenTrabajos', 'Ver OrdenTrabajo', 'ordentrabajo ver [orden_id]', 'ordentrabajo ver [1]'),
+('CU5: Gestionar OrdenTrabajos', 'Reporte de OrdenTrabajos (Estados)', 'ordentrabajo reporte', 'ordentrabajo reporte'),
+('CU5: Gestionar OrdenTrabajos', 'Reporte de Ingresos por Mecánico', 'ordentrabajo reporte [barras_mecanico]', 'ordentrabajo reporte [barras_mecanico]'),
+('CU5: Gestionar OrdenTrabajos', 'Reporte de Ingresos por Mes', 'ordentrabajo reporte [lineas_mes]', 'ordentrabajo reporte [lineas_mes]'),
+
+-- CU6: Gestionar Incidencias
+('CU6: Gestionar Incidencias', 'Listar Incidencias', 'deudor incidencia', 'deudor incidencia'),
+('CU6: Gestionar Incidencias', 'Registrar Incidencia', 'incidencia agregar [orden_id; estado; descripcion]', 'incidencia agregar [3; en proceso; consumo de aceite]'),
+('CU6: Gestionar Incidencias', 'Editar Incidencia', 'incidencia modificar [incidencia_id; estado; descripcion]', 'deudor modificar [1;cerrado;baja presion]'),
+('CU6: Gestionar Incidencias', 'Eliminar Incidencia', 'incidencia eliminar [incidencia_id]', 'incidencia eliminar [1]'),
+('CU6: Gestionar Incidencias', 'Ver Incidencia', 'incidencia ver [incidencia_id]', 'incidencia ver [1]'),
+('CU6: Gestionar Incidencias', 'Reporte de Incidencias', 'incidencia reporte', 'incidencia reporte'),
+
+('CU7: Gestionar Pagos y Facturación', 'Listar Planes de Pago', 'planpago mostrar', 'planpago mostrar'),
+('CU7: Gestionar Pagos y Facturación', 'Registrar Plan de Pago', 'planpago agregar [orden_trabajo_id; monto_total; numero_cuotas; monto_por_cuota; fecha_inicio; fecha_fin; estado; observacion]', 'planpago agregar [3; 1000; 4; 250; 2025-11-01; 2026-02-01; Activo; Plan a 4 cuotas]'),
+('CU7: Gestionar Pagos y Facturación', 'Editar Plan de Pago', 'planpago modificar [plan_id; estado; observacion]', 'planpago modificar [1; Completado; Todas las cuotas pagadas]'),
+('CU7: Gestionar Pagos y Facturación', 'Eliminar Plan de Pago', 'planpago eliminar [plan_id]', 'planpago eliminar [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Ver Plan de Pago', 'planpago ver [plan_id]', 'planpago ver [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Reporte de Planes de Pago', 'planpago reporte', 'planpago reporte'),
+
+('CU7: Gestionar Pagos y Facturación', 'Listar Pagos', 'pago mostrar', 'pago mostrar'),
+('CU7: Gestionar Pagos y Facturación', 'Registrar Pago', 'pago agregar [plan_pago_id; numero_cuota; monto; fecha_pago; metodo_pago; estado; referencia]', 'pago agregar [1; 2; 250; 2025-12-05; Transferencia; Pagado; TRX-002]'),
+('CU7: Gestionar Pagos y Facturación', 'Editar Pago', 'pago modificar [pago_id; estado; referencia]', 'pago modificar [2; Pagado; TRX-002]'),
+('CU7: Gestionar Pagos y Facturación', 'Eliminar Pago', 'pago eliminar [pago_id]', 'pago eliminar [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Ver Pago', 'pago ver [pago_id]', 'pago ver [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Reporte de Pagos', 'pago reporte', 'pago reporte'),
+
+('CU7: Gestionar Pagos y Facturación', 'Listar Facturas', 'factura mostrar', 'factura mostrar'),
+('CU7: Gestionar Pagos y Facturación', 'Registrar Factura', 'factura agregar [pago_id; numero_factura; monto_total; descripcion; estado; nro_autorizacion]', 'factura agregar [1; FAC-2001; 250; Segunda cuota de reparación; Emitida; AUTH-XYZ-002]'),
+('CU7: Gestionar Pagos y Facturación', 'Editar Factura', 'factura modificar [factura_id; estado]', 'factura modificar [1; Anulada]'),
+('CU7: Gestionar Pagos y Facturación', 'Eliminar Factura', 'factura eliminar [factura_id]', 'factura eliminar [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Ver Factura', 'factura ver [factura_id]', 'factura ver [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Reporte de Facturación', 'factura reporte', 'factura reporte'),
+
+('CU8: Reportes y Estadisticas', 'Listar Reportes', 'reporte mostrar', 'reporte mostrar'),
+('CU8: Reportes y Estadisticas', 'Registrar Reporte', 'reporte agregar [orden_trabajo_id; fecha_emision; descripcion; estado; observaciones]', 'reporte agregar [1; 2025-11-03; Reporte inicial de revisión general del motor Toyota 1NZ-FE; emitido; Pendiente de entrega al cliente]'),
+('CU8: Reportes y Estadisticas', 'Editar Reporte', 'reporte modificar [reporte_id; estado; observaciones]', 'reporte modificar [1; entregado; Cliente informado sobre avance del trabajo]'),
+('CU8: Reportes y Estadisticas', 'Eliminar Reporte', 'reporte eliminar [reporte_id]', 'reporte eliminar [1]'),
+('CU8: Reportes y Estadisticas', 'Ver Reporte', 'reporte ver [reporte_id]', 'reporte ver [1]');
+

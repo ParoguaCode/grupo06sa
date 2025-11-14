@@ -22,12 +22,22 @@ public class BPago {
     }
     
     public void guardar(List<String> parametros) throws SQLException, ParseException {
-        dPago.guardar(Integer.parseInt(parametros.get(0)), Float.parseFloat(parametros.get(1)), parametros.get(2), parametros.get(3));
+        int planPagoId = Integer.parseInt(parametros.get(0));
+        int numeroCuota = Integer.parseInt(parametros.get(1));
+        double monto = Double.parseDouble(parametros.get(2));
+        String fechaPago = parametros.get(3);
+        String metodoPago = parametros.get(4);
+        String estado = parametros.get(5);
+        String referencia = parametros.get(6);
+        dPago.guardar(planPagoId, numeroCuota, monto, fechaPago, metodoPago, estado, referencia);
         dPago.desconectar();
     }
 
     public void modificar(List<String> parametros) throws SQLException, ParseException {
-        dPago.modificar(Integer.parseInt(parametros.get(0)), Integer.parseInt(parametros.get(1)), Float.parseFloat(parametros.get(2)), parametros.get(3), parametros.get(4));
+        int id = Integer.parseInt(parametros.get(0));
+        String estado = parametros.get(1);
+        String referencia = parametros.get(2);
+        dPago.modificar(id, estado, referencia);
         dPago.desconectar();
     }
 

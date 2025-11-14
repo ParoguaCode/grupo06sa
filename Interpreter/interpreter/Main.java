@@ -155,47 +155,58 @@ public class Main {
 
             }
 
-            @Override
-            public void producto(TokenEvent event) {
 
-            }
-
-            @Override
-            public void oferta(TokenEvent event) {
-
-            }
-
-            @Override
-            public void empresa(TokenEvent event) {
-
-            }
 
             @Override
             public void servicio(TokenEvent event) {
 
             }
 
-            @Override
-            public void inventario(TokenEvent event) {
-
-            }
 
 
-            @Override
-            public void venta(TokenEvent event) {
 
-            }
-
-            @Override
-            public void deudor(TokenEvent event) {
-
-            }
 
             @Override
             public void pedido(TokenEvent tokenEvent) {
 
             }
+            @Override
+            public  void marca(TokenEvent tokenEvent){
 
+            }
+
+            @Override
+            public  void modelo(TokenEvent tokenEvent){
+
+            }
+
+            @Override
+            public void motor(TokenEvent tokenEvent){
+
+            }
+            @Override
+            public void parte(TokenEvent tokenEvent){
+
+            }
+            @Override
+            public void incidencia(TokenEvent tokenEvent){
+
+            }
+            @Override
+            public void ordentrabajo(TokenEvent tokenEvent){
+
+            }
+            @Override
+            public void reporte(TokenEvent event) {
+
+            }
+            @Override
+            public void planpago(TokenEvent tokenEvent){
+                
+            }
+            @Override
+            public void factura(TokenEvent event) {
+            }
         });
 
 

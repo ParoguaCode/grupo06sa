@@ -16,18 +16,24 @@ public class Token {
     //Titulos de casos de uso en numero
     
     public static final int USUARIO = 110;
-    public static final int PRODUCTO = 111;
-    public static final int OFERTA = 112;
-    public static final int EMPRESA = 113;
-    public static final int VENTA = 116;
+
+
+    public static final int MARCA = 114;
+    public static final int MODELO = 115;
+
+    public static final int MOTOR = 117;
+
     public static final int SERVICIO = 118;
-    public static final int INVENTARIO = 119;
+    public static final int INCIDENCIA = 119;
+    public static final int ORDENTRABAJO = 120;
 
-    public static final int DEUDOR = 120;
-    public static final int PEDIDO = 121;
-
+    public static final int PEDIDO = 123;
+    public static final int PARTE = 124;
     public static final int PAGO = 125;
-    public static final int HELP = 129;
+    public static final int HELP = 126;
+    public static final int PLANPAGO = 127;
+    public static final int FACTURA = 128;
+    public static final int REPORTE = 129;
     
     
     //ajustar de acuerdo a sus acciones con valores entre 200 a 299
@@ -58,21 +64,30 @@ public class Token {
     //Titulos de casos de uso con string
     
     public static final String LEXEME_USUARIO = "usuario";
-    public static final String LEXEME_PRODUCTO = "producto";
-    public static final String LEXEME_OFERTA = "promocion";
-    public static final String LEXEME_EMPRESA = "empresa";
-    public static final String LEXEME_VENTA = "venta";
+
 
     public static final String LEXEME_SERVICIO = "servicio";
-    public static final String LEXEME_INVENTARIO = "inventario";
+    public static final String LEXEME_INCIDENCIA = "incidencia";
 
-    public static final String LEXEME_DEUDOR = "deudor";
+    // Lexema para OrdenTrabajo
+    public static final String LEXEME_ORDENTRABAJO = "ordentrabajo";
+
     public static final String LEXEME_PEDIDO = "pedido";
 
 
     public static final String LEXEME_PAGO = "pago";
+    public static final String LEXEME_PLANPAGO = "planpago";
+    public static final String LEXEME_FACTURA = "factura";
+    public static final String LEXEME_REPORTE = "reporte";
     public static final String LEXEME_HELP = "help";
     
+    // Guadalupe
+    public static final String LEXEME_MARCA = "marca";
+    public static final String LEXEME_MODELO = "modelo";
+    public static final String LEXEME_MOTOR = "motor";
+    public static final String LEXEME_PARTE = "parte";
+//---------------------------
+
     //ajustar de acuerdo a sus acciones con valores en string
     //Titulos de las acciones generales en string
     public static final String LEXEME_ADD = "agregar";
@@ -192,28 +207,38 @@ public class Token {
             //CU
             case USUARIO:
                 return LEXEME_USUARIO;
-            case PRODUCTO:
-                return LEXEME_PRODUCTO;
-            case OFERTA:
-                return LEXEME_OFERTA;
-            case EMPRESA:
-                return LEXEME_EMPRESA;
-            case VENTA:
-                return LEXEME_VENTA;
-            case DEUDOR:
-                return LEXEME_DEUDOR;
+
                 case PEDIDO:
                 return LEXEME_PEDIDO;
 
             case SERVICIO:
                 return LEXEME_SERVICIO;
-            case INVENTARIO:
-                return LEXEME_INVENTARIO;
+            case INCIDENCIA:
+                return LEXEME_INCIDENCIA;
+            case ORDENTRABAJO:
+                return LEXEME_ORDENTRABAJO;
 
             case PAGO:
                 return LEXEME_PAGO;
+            case PLANPAGO:
+                return LEXEME_PLANPAGO;
+            case FACTURA:
+                return LEXEME_FACTURA;
             case HELP:
                 return LEXEME_HELP;
+// Guadalupe
+            case MARCA:
+                return LEXEME_MARCA;
+            case MODELO:
+                return LEXEME_MODELO;
+            case MOTOR:
+                return LEXEME_MOTOR;
+            case PARTE:
+                return LEXEME_PARTE;
+            case REPORTE:
+                return LEXEME_REPORTE;
+
+//---------------------------
 
             //ACCION
             case ADD:
@@ -267,29 +292,35 @@ public class Token {
             //CU 
             case LEXEME_USUARIO:
                 return USUARIO;
-            case LEXEME_PRODUCTO:
-                return PRODUCTO;
-            case LEXEME_OFERTA:
-                return OFERTA;
-            case LEXEME_EMPRESA:
-                return EMPRESA;
-            case LEXEME_VENTA:
-                return VENTA;
-            case LEXEME_DEUDOR:
-                return DEUDOR;
+
             case LEXEME_PEDIDO:
                 return PEDIDO;
 
             case LEXEME_SERVICIO:
                 return SERVICIO;
-            case LEXEME_INVENTARIO:
-                return INVENTARIO;
+            case LEXEME_INCIDENCIA:
+                return INCIDENCIA;
+            case LEXEME_ORDENTRABAJO:
+                return ORDENTRABAJO;
 
             case LEXEME_PAGO:
                 return PAGO;
+            case LEXEME_PLANPAGO:
+                return PLANPAGO;
+            case LEXEME_FACTURA:
+                return FACTURA;
             case LEXEME_HELP:
                 return HELP;
-               
+            // Guadalupe
+            case LEXEME_MARCA:
+                return MARCA;
+            case LEXEME_MODELO:
+                return MODELO;
+            case LEXEME_MOTOR:
+                return MOTOR;
+            case LEXEME_PARTE:
+                return PARTE;
+//---------------------------
             //ACTION    
             case LEXEME_ADD:
                 return ADD;

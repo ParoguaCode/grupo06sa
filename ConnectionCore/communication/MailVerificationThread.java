@@ -4,10 +4,8 @@
  * and open the template in the editor.
  */
 package communication;
-
 import interfaces.IEmailEventListener;
 import io.github.cdimascio.dotenv.Dotenv;
-
 import java.io.BufferedReader;
 import java.io.DataOutputStream;
 import java.io.IOException;
@@ -21,25 +19,20 @@ import javax.security.sasl.AuthenticationException;
 import utils.Command;
 import utils.Email;
 import utils.Extractor;
-
 public class MailVerificationThread implements Runnable {
-
     Dotenv dotenv = Dotenv.configure().load();
     private final  int PORT_POP = Integer.parseInt(dotenv.get("POP_PORT"));
     private final String HOST = dotenv.get("POP_HOST");
     private final String USER = dotenv.get("POP_USER");
     private final String PASSWORD = dotenv.get("POP_PASSWORD");
-
     private Socket socket;
     private BufferedReader input;
     private DataOutputStream output;
     
     private IEmailEventListener emailEventListener;
-
     public IEmailEventListener getEmailEventListener() {
         return emailEventListener;
     }
-
     public void setEmailEventListener(IEmailEventListener emailEventListener) {
         this.emailEventListener = emailEventListener;
     }
@@ -49,13 +42,13 @@ public class MailVerificationThread implements Runnable {
         input = null;
         output = null;
     }
-
     @Override
     public void run() {
-        while(true) {
+        while (true) {
             try {
                 List<Email> emails = null;
                 socket = new Socket(HOST, PORT_POP);
+                socket.setSoTimeout(15000);
                 input = new BufferedReader(new InputStreamReader(socket.getInputStream()));
                 output = new DataOutputStream(socket.getOutputStream());
                 System.out.println("**************** Conexion establecida *************");
@@ -79,8 +72,7 @@ public class MailVerificationThread implements Runnable {
                    emailEventListener.onReceiveEmailEvent(emails);
                 }
                 
-                Thread.sleep(5000);
-                
+                Thread.sleep(10000);
             } catch (IOException | InterruptedException ex) {
                 Logger.getLogger(MailVerificationThread.class.getName()).log(Level.SEVERE, null, ex);
             }

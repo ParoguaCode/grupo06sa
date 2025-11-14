@@ -1,54 +1,79 @@
 package business;
 
 import data.DServicio;
+
 import java.sql.SQLException;
-import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 
 public class BServicio {
+
     private final DServicio dServicio;
 
     public BServicio() {
         dServicio = new DServicio();
     }
 
-    public void guardar(List<String> parametros) throws SQLException, ParseException {
-        dServicio.guardar(parametros.get(0), parametros.get(1), Float.parseFloat(parametros.get(2)));
+    // GUARDAR
+    public void guardar(List<String> parametros) throws SQLException {
+        // [orden_trabajo_id, motor_id, nombre, descripcion, precio]
+        dServicio.guardar(
+                Integer.parseInt(parametros.get(0)),
+                Integer.parseInt(parametros.get(1)),
+                parametros.get(2),
+                parametros.get(3),
+                Double.parseDouble(parametros.get(4))
+        );
         dServicio.desconectar();
     }
 
+    //  MODIFICAR
     public void modificar(List<String> parametros) throws SQLException {
-        dServicio.modificar(Integer.parseInt(parametros.get(0)), parametros.get(1), parametros.get(2), Float.parseFloat(parametros.get(3)));
+        // [id, nombre, descripcion, precio]
+        dServicio.modificar(
+                Integer.parseInt(parametros.get(0)),
+                parametros.get(1),
+                parametros.get(2),
+                Double.parseDouble(parametros.get(3))
+        );
         dServicio.desconectar();
     }
 
+    //  ELIMINAR
     public void eliminar(List<String> parametros) throws SQLException {
-        dServicio.eliminar(Integer.parseInt(parametros.getFirst()));
+        // [id]
+        dServicio.eliminar(Integer.parseInt(parametros.get(0)));
         dServicio.desconectar();
     }
 
+    // LISTAR
     public ArrayList<String[]> listar() throws SQLException {
         ArrayList<String[]> servicios = (ArrayList<String[]>) dServicio.listar();
         dServicio.desconectar();
         return servicios;
     }
 
-    public ArrayList<String[]> listarGrafica() throws SQLException {
-        ArrayList<String[]> servicios = (ArrayList<String[]>) dServicio.listarGrafica();
+    // LISTAR POR ORDEN
+    public ArrayList<String[]> listarPorOrden(List<String> parametros) throws SQLException {
+        // [orden_id]
+        ArrayList<String[]> servicios = (ArrayList<String[]>) dServicio.listarPorOrden(Integer.parseInt(parametros.get(0)));
         dServicio.desconectar();
         return servicios;
     }
 
+    // VER
     public ArrayList<String[]> ver(List<String> parametros) throws SQLException {
-        ArrayList<String[]> servicios = new ArrayList<>();
-        servicios.add(dServicio.ver(Integer.parseInt(parametros.getFirst())));
+        ArrayList<String[]> servicio = new ArrayList<>();
+        servicio.add(dServicio.ver(Integer.parseInt(parametros.get(0))));
         dServicio.desconectar();
-        return servicios;
+        return servicio;
     }
 
-    public List<String[]> ayuda() throws SQLException {
-        return dServicio.ayuda();
+    public ArrayList<String[]> listarGrafica() {
+        return null;
     }
 
+    public Object ayuda() {
+        return null;
+    }
 }
