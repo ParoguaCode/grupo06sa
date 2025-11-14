@@ -122,6 +122,18 @@ public class BOrdenTrabajo {
         return estadisticas;
     }
 
+    public ArrayList<String[]> listarGraficaIngresosPorMecanico() throws SQLException {
+        ArrayList<String[]> datos = (ArrayList<String[]>) dOrden.listarGraficaIngresosPorMecanico();
+        dOrden.desconectar();
+        return datos;
+    }
+
+    public ArrayList<String[]> listarGraficaIngresosPorMes() throws SQLException {
+        ArrayList<String[]> datos = (ArrayList<String[]>) dOrden.listarGraficaIngresosPorMes();
+        dOrden.desconectar();
+        return datos;
+    }
+
     // AYUDA
     public List<String[]> ayuda() throws SQLException {
         List<String[]> ayudas = new ArrayList<>();

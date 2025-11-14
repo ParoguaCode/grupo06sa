@@ -114,6 +114,17 @@ public class DPlanPago {
         return ayuda;
     }
 
+    public ArrayList<String[]> listarGrafica() throws SQLException {
+        ArrayList<String[]> datos = new ArrayList<>();
+        String query = "SELECT estado, COUNT(*) AS cantidad FROM planpago GROUP BY estado ORDER BY estado";
+        PreparedStatement ps = connection.connect().prepareStatement(query);
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            datos.add(new String[]{rs.getString("estado"), rs.getString("cantidad")});
+        }
+        return datos;
+    }
+
     public void desconectar() {
         connection.closeConnection();
     }

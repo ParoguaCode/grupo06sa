@@ -66,7 +66,9 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 ('CU5: Gestionar OrdenTrabajos', 'Editar OrdenTrabajo', 'ordentrabajo modificar [orden_id; cliente_id; mecanico_id; estado; descripcion]"', 'ordentrabajo modificar [1;5; 3;en_progreso;cambio de culata]'),
 ('CU5: Gestionar OrdenTrabajos', 'Eliminar OrdenTrabajo', 'ordentrabajo eliminar [orden_id]', 'ordentrabajo eliminar [1]'),
 ('CU5: Gestionar OrdenTrabajos', 'Ver OrdenTrabajo', 'ordentrabajo ver [orden_id]', 'ordentrabajo ver [1]'),
-('CU5: Gestionar OrdenTrabajos', 'Reporte de OrdenTrabajos', 'ordentrabajo reporte', 'ordentrabajo reporte'),
+('CU5: Gestionar OrdenTrabajos', 'Reporte de OrdenTrabajos (Estados)', 'ordentrabajo reporte', 'ordentrabajo reporte'),
+('CU5: Gestionar OrdenTrabajos', 'Reporte de Ingresos por Mecánico', 'ordentrabajo reporte [barras_mecanico]', 'ordentrabajo reporte [barras_mecanico]'),
+('CU5: Gestionar OrdenTrabajos', 'Reporte de Ingresos por Mes', 'ordentrabajo reporte [lineas_mes]', 'ordentrabajo reporte [lineas_mes]'),
 
 -- CU6: Gestionar Incidencias
 ('CU6: Gestionar Incidencias', 'Listar Incidencias', 'deudor incidencia', 'deudor incidencia'),
@@ -81,12 +83,14 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 ('CU7: Gestionar Pagos y Facturación', 'Editar Plan de Pago', 'planpago modificar [plan_id; estado; observacion]', 'planpago modificar [1; Completado; Todas las cuotas pagadas]'),
 ('CU7: Gestionar Pagos y Facturación', 'Eliminar Plan de Pago', 'planpago eliminar [plan_id]', 'planpago eliminar [1]'),
 ('CU7: Gestionar Pagos y Facturación', 'Ver Plan de Pago', 'planpago ver [plan_id]', 'planpago ver [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Reporte de Planes de Pago', 'planpago reporte', 'planpago reporte'),
 
 ('CU7: Gestionar Pagos y Facturación', 'Listar Pagos', 'pago mostrar', 'pago mostrar'),
 ('CU7: Gestionar Pagos y Facturación', 'Registrar Pago', 'pago agregar [plan_pago_id; numero_cuota; monto; fecha_pago; metodo_pago; estado; referencia]', 'pago agregar [1; 2; 250; 2025-12-05; Transferencia; Pagado; TRX-002]'),
 ('CU7: Gestionar Pagos y Facturación', 'Editar Pago', 'pago modificar [pago_id; estado; referencia]', 'pago modificar [2; Pagado; TRX-002]'),
 ('CU7: Gestionar Pagos y Facturación', 'Eliminar Pago', 'pago eliminar [pago_id]', 'pago eliminar [1]'),
 ('CU7: Gestionar Pagos y Facturación', 'Ver Pago', 'pago ver [pago_id]', 'pago ver [1]'),
+('CU7: Gestionar Pagos y Facturación', 'Reporte de Pagos', 'pago reporte', 'pago reporte'),
 
 ('CU7: Gestionar Pagos y Facturación', 'Listar Facturas', 'factura mostrar', 'factura mostrar'),
 ('CU7: Gestionar Pagos y Facturación', 'Registrar Factura', 'factura agregar [pago_id; numero_factura; monto_total; descripcion; estado; nro_autorizacion]', 'factura agregar [1; FAC-2001; 250; Segunda cuota de reparación; Emitida; AUTH-XYZ-002]'),

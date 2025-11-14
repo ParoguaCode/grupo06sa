@@ -53,4 +53,10 @@ public class BPlanPago {
     public java.util.List<String[]> ayuda() throws SQLException {
         return dPlanPago.ayuda();
     }
+
+    public ArrayList<String[]> listarGrafica() throws SQLException {
+        ArrayList<String[]> datos = dPlanPago.listarGrafica();
+        dPlanPago.desconectar();
+        return datos;
+    }
 }

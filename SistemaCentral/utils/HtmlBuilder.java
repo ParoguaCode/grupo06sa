@@ -150,6 +150,52 @@ public class HtmlBuilder {
         return insertInHtml(graficas);
     }
 
+    public static String generateBarChart(String title, List<String[]> data) {
+        StringBuilder labels = new StringBuilder();
+        StringBuilder values = new StringBuilder();
+        for (String[] element : data) {
+            labels.append("'").append(element[0]).append("',");
+            values.append(element[1]).append(",");
+        }
+        String labelsStr = labels.substring(0, labels.length() - 1);
+        String valuesStr = values.substring(0, values.length() - 1);
+        String chartConfig = "{type:'bar',data:{labels:[" + labelsStr + "],datasets:[{label:'Cantidad',data:[" + valuesStr + "]}]},options:{legend:{display:false}}}";
+        try {
+            String encoded = URLEncoder.encode(chartConfig, "UTF-8");
+            String html = "<div style=\"border: 2px solid #003366; padding: 20px; background-color: #ffffff; color: #003366; border-radius: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); max-width: 800px; margin: 0 auto; text-align: center;\">"
+                    + "<center><img src=\"" + LOGO + "\" alt=\"Logo\" style=\"width: 225px; height: 225px;\">"
+                    + "<h2 style=\"color: #003366; font-size: 24px;\">" + title + "</h2></center>"
+                    + "<div><img src=\"https://quickchart.io/chart?c=" + encoded + "\" style=\"max-width: 100%; height: auto;\"></div>"
+                    + "</div>";
+            return insertInHtml(html);
+        } catch (UnsupportedEncodingException e) {
+            return "";
+        }
+    }
+
+    public static String generateLineChart(String title, List<String[]> data) {
+        StringBuilder labels = new StringBuilder();
+        StringBuilder values = new StringBuilder();
+        for (String[] element : data) {
+            labels.append("'").append(element[0]).append("',");
+            values.append(element[1]).append(",");
+        }
+        String labelsStr = labels.substring(0, labels.length() - 1);
+        String valuesStr = values.substring(0, values.length() - 1);
+        String chartConfig = "{type:'line',data:{labels:[" + labelsStr + "],datasets:[{label:'Total',fill:true,data:[" + valuesStr + "]}]},options:{legend:{display:false}}}";
+        try {
+            String encoded = URLEncoder.encode(chartConfig, "UTF-8");
+            String html = "<div style=\"border: 2px solid #003366; padding: 20px; background-color: #ffffff; color: #003366; border-radius: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1); max-width: 800px; margin: 0 auto; text-align: center;\">"
+                    + "<center><img src=\"" + LOGO + "\" alt=\"Logo\" style=\"width: 225px; height: 225px;\">"
+                    + "<h2 style=\"color: #003366; font-size: 24px;\">" + title + "</h2></center>"
+                    + "<div><img src=\"https://quickchart.io/chart?c=" + encoded + "\" style=\"max-width: 100%; height: auto;\"></div>"
+                    + "</div>";
+            return insertInHtml(html);
+        } catch (UnsupportedEncodingException e) {
+            return "";
+        }
+    }
+
     private static String insertInHtml(String data) {
         return HTML_OPEN + BODY_OPEN + data + BODY_CLOSE + HTML_CLOSE;
     }

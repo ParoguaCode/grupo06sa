@@ -316,6 +316,28 @@ public class DOrdenTrabajo {
         return datosGrafica;
     }
 
+    public List<String[]> listarGraficaIngresosPorMecanico() throws SQLException {
+        List<String[]> datos = new ArrayList<>();
+        String query = "SELECT u.nombre, SUM(ot.total) AS total_generado FROM OrdenTrabajo ot JOIN Usuarios u ON ot.mecanico_id = u.id WHERE ot.estado = 'terminado' GROUP BY u.nombre ORDER BY total_generado DESC";
+        try (Connection conn = connection.connect(); PreparedStatement ps = conn.prepareStatement(query); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                datos.add(new String[]{rs.getString("nombre"), rs.getString("total_generado")});
+            }
+        }
+        return datos;
+    }
+
+    public List<String[]> listarGraficaIngresosPorMes() throws SQLException {
+        List<String[]> datos = new ArrayList<>();
+        String query = "SELECT TO_CHAR(fecha_inicio, 'YYYY-MM') AS mes, SUM(total) AS total_mes FROM OrdenTrabajo WHERE estado = 'terminado' GROUP BY TO_CHAR(fecha_inicio, 'YYYY-MM') ORDER BY mes";
+        try (Connection conn = connection.connect(); PreparedStatement ps = conn.prepareStatement(query); ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                datos.add(new String[]{rs.getString("mes"), rs.getString("total_mes")});
+            }
+        }
+        return datos;
+    }
+
     // 💰 ACTUALIZAR TOTAL (según servicios asociados)
     public void actualizarTotal(int ordenId) throws SQLException {
         String query = """

@@ -377,6 +377,18 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         sendEmail(emailObject);
     }
 
+    private void tableGraficaBarSuccess(String email, String title, ArrayList<String[]> data) {
+        Email emailObject = new Email(email, Email.SUBJECT,
+                HtmlBuilder.generateBarChart(title, data));
+        sendEmail(emailObject);
+    }
+
+    private void tableGraficaLineSuccess(String email, String title, ArrayList<String[]> data) {
+        Email emailObject = new Email(email, Email.SUBJECT,
+                HtmlBuilder.generateLineChart(title, data));
+        sendEmail(emailObject);
+    }
+
     /* 
     private void simpleTableNotifySuccess(String email, String title, String[] headers, String[] data) {
         Email emailObject = new Email(email, Email.SUBJECT,
@@ -511,6 +523,11 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                 }
                 case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso PLANPAGO",
                         explication, headers2, (java.util.ArrayList<String[]>) bplanpago.ayuda());
+                case Token.GRAFICA -> {
+                    bplanpago.listarGrafica();
+                    tableGraficaSuccess(event.getSender(), "Gráfica de Planes de Pago por estado",
+                            bplanpago.listarGrafica());
+                }
             }
         } catch (NumberFormatException ex) {
             handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
@@ -626,9 +643,27 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                             bordentrabajo.ver(event.getParams()));
                 }
                 case Token.GRAFICA -> {
-                    bordentrabajo.listarGrafica();
-                    tableGraficaSuccess(event.getSender(), "Estado de Órdenes de Trabajo",
-                            bordentrabajo.listarGrafica());
+                    List<String> params = event.getParams();
+                    if (params != null && !params.isEmpty()) {
+                        String modo = params.getFirst().trim().toLowerCase();
+                        switch (modo) {
+                            case "barras_mecanico" -> {
+                                tableGraficaBarSuccess(event.getSender(), "Ingresos por Mecánico (Órdenes terminadas)",
+                                        bordentrabajo.listarGraficaIngresosPorMecanico());
+                            }
+                            case "lineas_mes" -> {
+                                tableGraficaLineSuccess(event.getSender(), "Ingresos por Mes (Órdenes terminadas)",
+                                        bordentrabajo.listarGraficaIngresosPorMes());
+                            }
+                            default -> {
+                                tableGraficaSuccess(event.getSender(), "Estado de Órdenes de Trabajo",
+                                        bordentrabajo.listarGrafica());
+                            }
+                        }
+                    } else {
+                        tableGraficaSuccess(event.getSender(), "Estado de Órdenes de Trabajo",
+                                bordentrabajo.listarGrafica());
+                    }
                 }
                 case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(),
                         "Comandos para ORDEN DE TRABAJO", explication, headers2,
