@@ -19,6 +19,8 @@ public class Analex {
     public static final char SPACE = 32;
     public static final char TAB = 9;
     public static final char NL = 10;
+    public static final char CR = 13;
+    public static final char NBSP = 160;
     
     private Cinta cinta;
     private String ac;
@@ -80,7 +82,7 @@ public class Analex {
     }
     
     private boolean isSpace(char c){
-        return (c == SPACE || c == TAB || c == NL);
+        return (c == SPACE || c == TAB || c == NL || c == CR || c == NBSP);
     }
 
     private boolean isDigit(char c){
