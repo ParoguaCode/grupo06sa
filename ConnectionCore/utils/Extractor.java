@@ -104,52 +104,40 @@ public class Extractor {
 
     private static String getDecodedSubject(String plain_text) {
         String search = "Subject: ";
-        int i = plain_text.indexOf(search);
-        
+        int start = plain_text.indexOf(search);
         System.out.println("[DEBUG] Buscando '" + search + "' en el texto");
-        System.out.println("[DEBUG] Índice encontrado: " + i);
-        
-        // Si no existe Subject, retornar help por defecto
-        if (i == -1) {
+        System.out.println("[DEBUG] Índice encontrado: " + start);
+        if (start == -1) {
             System.out.println("Subject no encontrado, retornando help");
             return "help";
         }
-        
-        i += search.length();
-        System.out.println("[DEBUG] Posición inicio subject (después de 'Subject: '): " + i);
-        
-        // Estrategia robusta: buscar el próximo salto de línea
-        // El Subject termina en el primer "\n"
-        int e = plain_text.indexOf("\n", i);
-        System.out.println("[DEBUG] Posición del primer \\n después del subject: " + e);
-        
-        if (e == -1) {
-            // Si no hay salto de línea, tomar hasta el final
-            e = plain_text.length();
-            System.out.println("[DEBUG] No hay \\n, usando length: " + e);
+        start += search.length();
+        System.out.println("[DEBUG] Posición inicio subject (después de 'Subject: '): " + start);
+
+        StringBuilder sb = new StringBuilder();
+        int pos = start;
+        while (pos < plain_text.length()) {
+            int nl = plain_text.indexOf("\n", pos);
+            if (nl == -1) nl = plain_text.length();
+            String line = plain_text.substring(pos, nl);
+            sb.append(line);
+            pos = nl + 1;
+            if (pos >= plain_text.length()) break;
+            char next = plain_text.charAt(pos);
+            if (next == ' ' || next == '\t') {
+                pos += 1; // continuar encabezado plegado
+                continue;
+            } else {
+                break; // siguiente encabezado
+            }
         }
 
-        System.out.println("[DEBUG] i=" + i + ", e=" + e);
-        
-        // Verificar si el índice es válido
-        if (i >= e) {
-            System.out.println("El índice para el final del subject no es válido (i=" + i + ", e=" + e + ")");
-            System.out.println("[DEBUG] Substring que causó error: '" + plain_text.substring(Math.max(0, i-20), Math.min(plain_text.length(), e+20)) + "'");
-            return "help";
-        }
-
-        // Obtener el asunto sin decodificar
-        String subject = plain_text.substring(i, e).trim();
-        System.out.println("[DEBUG] Subject extraído (sin trim): '" + plain_text.substring(i, e) + "'");
-        System.out.println("[DEBUG] Subject extraído (con trim): '" + subject + "'");
-        
-        // Si el subject está vacío o contiene solo caracteres de control, retornar help
+        String subject = sb.toString().trim();
+        System.out.println("[DEBUG] Subject reconstruido: '" + subject + "'");
         if (subject.isEmpty()) {
             System.out.println("Subject vacío después de parsear, retornando help");
             return "help";
         }
-
-        // Decodificar el asunto utilizando javax.mail.internet.MimeUtility
         try {
             String decoded = MimeUtility.decodeText(subject);
             System.out.println("Subject decodificado: " + decoded);
