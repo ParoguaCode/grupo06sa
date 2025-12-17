@@ -14,8 +14,11 @@ public class BMarca {
     }
 
     public void guardar(List<String> parametros) throws SQLException, ParseException {
-        dMarca.guardar(parametros.get(0));
-        dMarca.desconectar();
+        try {
+            dMarca.guardar(parametros.get(0));
+        } finally {
+            dMarca.desconectar();
+        }
     }
 
     public void modificar(List<String> parametros) throws SQLException, ParseException {

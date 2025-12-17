@@ -29,10 +29,10 @@ public class DMarca {
         connection = new SqlConnection(dbUser, dbPassword, dbHost, dbPort, dbName);
     }
 
-    public void guardar(String nombre) {
+    public void guardar(String nombre) throws SQLException {
         try {
-            String query = "INSERT INTO marca(nombre)"
-                    + " values(?)";
+            String query = "INSERT INTO marcas(nombre, created_at, updated_at)"
+                    + " values(?, NOW(), NOW())";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ps.setString(1, nombre);
 
@@ -43,11 +43,12 @@ public class DMarca {
             }
         } catch (SQLException ex) {
             Logger.getLogger(DMarca.class.getName()).log(Level.SEVERE, null, ex);
+            throw ex;
         }
     }
     public void modificar(int id, String nombre) {
         try {
-            String query = "UPDATE marca SET nombre=?"
+            String query = "UPDATE marcas SET nombre=?, updated_at=NOW()"
                     + " WHERE id=?";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ps.setString(1, nombre);
@@ -65,7 +66,7 @@ public class DMarca {
 
     public void eliminar(int id) {
         try {
-            String query = "DELETE FROM marca WHERE id=?";
+            String query = "DELETE FROM marcas WHERE id=?";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ps.setInt(1, id);
 
@@ -81,7 +82,7 @@ public class DMarca {
     public List<String[]> listar() {
         List<String[]> marcas = new ArrayList<>();
         try {
-            String query = "SELECT * FROM marca";
+            String query = "SELECT * FROM marcas ORDER BY id ASC";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ResultSet set = ps.executeQuery();
             while (set.next()) {
@@ -99,7 +100,7 @@ public class DMarca {
     public ArrayList<String[]>listarGrafica(){
         ArrayList<String[]> marcas = new ArrayList<>();
         try {
-            String query = "SELECT nombre, COUNT(*) AS cantidad FROM marca "
+            String query = "SELECT nombre, COUNT(*) AS cantidad FROM marcas "
                     + "GROUP BY nombre";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ResultSet set = ps.executeQuery();
@@ -118,7 +119,7 @@ public class DMarca {
     public String[] ver(int id) {
         String[] marca = null;
         try {
-            String query = "SELECT * FROM marca WHERE id=?";
+            String query = "SELECT * FROM marcas WHERE id=?";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ps.setInt(1, id);
             ResultSet set = ps.executeQuery();
@@ -137,7 +138,7 @@ public class DMarca {
     public List<String[]> ayuda(){
         List<String[]> ayuda = new ArrayList<>();
         ayuda.add(new String[]{String.valueOf(1), "Registrar marca"," marca agregar [nombre]"});
-        ayuda.add(new String[]{String.valueOf(2), "Editar Marca"," marca modificar [id] [nombre]"});
+        ayuda.add(new String[]{String.valueOf(2), "Editar Marca"," marca modificar [id; nombre]"});
         ayuda.add(new String[]{String.valueOf(3), "Eliminar marca"," marca eliminar [id]"});
         ayuda.add(new String[]{String.valueOf(4), "Ver Marca"," marca ver [id]"});
         ayuda.add(new String[]{String.valueOf(5), "Mostrar Marcas"," marca mostrar"});
