@@ -23,7 +23,7 @@ public class MotorValidator {
     }
 
     public boolean marcaExisteEnBD(int marcaId) {
-        String query = "SELECT COUNT(*) FROM marca WHERE id = ?";
+        String query = "SELECT COUNT(*) FROM marcas WHERE id = ?";
         try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
             ps.setInt(1, marcaId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -38,7 +38,7 @@ public class MotorValidator {
     }
 
     public boolean modeloExisteEnBD(int modeloId) {
-        String query = "SELECT COUNT(*) FROM modelo WHERE id = ?";
+        String query = "SELECT COUNT(*) FROM modelos WHERE id = ?";
         try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
             ps.setInt(1, modeloId);
             try (ResultSet rs = ps.executeQuery()) {

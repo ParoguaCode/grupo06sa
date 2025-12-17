@@ -21,7 +21,7 @@ public class DMotor {
     String dbName = dotenv.get("DB_NAME");
 
     public static final String[] HEADERS
-            = {"Id", "marca_id","modelo_id","numero_serie", "ano", "descripcion"};
+            = {"Id", "marca_id","modelo_id","numero_serie", "anio", "descripcion"};
 
     private final SqlConnection connection;
 
@@ -29,14 +29,14 @@ public class DMotor {
         connection = new SqlConnection(dbUser, dbPassword, dbHost, dbPort, dbName);
     }
 
-    public void guardar(int marcaId, int modeloId, String numeroSerie, int ano, String descripcion) throws SQLException , ParseException {
+    public void guardar(int marcaId, int modeloId, String numeroSerie, String anio, String descripcion) throws SQLException , ParseException {
       try {
-          String query = "INSERT INTO motor (marca_id, modelo_id, numero_serie, ano, descripcion) VALUES (?, ?, ?, ?, ?)";
+          String query = "INSERT INTO motores (marca_id, modelo_id, numero_serie, anio, descripcion, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW())";
           PreparedStatement ps = connection.connect().prepareStatement(query);
           ps.setInt(1, marcaId);
           ps.setInt(2, modeloId);
           ps.setString(3, numeroSerie);
-          ps.setInt(4, ano);
+          ps.setString(4, anio);
           ps.setString(5, descripcion);
 
           if (ps.executeUpdate() == 0) {
@@ -47,18 +47,19 @@ public class DMotor {
       }
         catch (SQLException ex) {
             Logger.getLogger(DMotor.class.getName()).log(Level.SEVERE, null, ex);
+            throw ex;
         }
     }
 
-    public void modificar(int id, int marca_id, int modelo_id, String numero_serie, int ano, String descripcion){
+    public void modificar(int id, int marca_id, int modelo_id, String numero_serie, String anio, String descripcion){
         try {
-            String query = "UPDATE motor SET marca_id=?, modelo_id=?, numero_serie=?, ano=?, descripcion=?"
+            String query = "UPDATE motores SET marca_id=?, modelo_id=?, numero_serie=?, anio=?, descripcion=?, updated_at=NOW()"
                     + " WHERE id=?";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ps.setInt(1, marca_id);
             ps.setInt(2, modelo_id);
             ps.setString(3, numero_serie);
-            ps.setInt(4, ano);
+            ps.setString(4, anio);
             ps.setString(5, descripcion);
             ps.setInt(6, id);
             if(ps.executeUpdate() == 0) {
@@ -73,7 +74,7 @@ public class DMotor {
 
     public void eliminar(int id) {
         try {
-            String query = "DELETE FROM motor WHERE id=?";
+            String query = "DELETE FROM motores WHERE id=?";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ps.setInt(1, id);
             if(ps.executeUpdate() == 0) {
@@ -89,7 +90,7 @@ public class DMotor {
     public List<String[]> listar() {
         List<String[]> motores = new ArrayList<>();
         try {
-            String query = "SELECT * FROM motor";
+            String query = "SELECT * FROM motores ORDER BY id ASC";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ResultSet set = ps.executeQuery();
             while (set.next()) {
@@ -108,7 +109,7 @@ public class DMotor {
     public String[] ver(int id) {
         String[] motor = null;
         try {
-            String query = "SELECT * FROM motor WHERE id=?";
+            String query = "SELECT * FROM motores WHERE id=?";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ps.setInt(1, id);
 
@@ -119,7 +120,7 @@ public class DMotor {
                         set.getString("marca_id"),
                         set.getString("modelo_id"),
                         set.getString("numero_serie"),
-                        set.getString("ano"),
+                        set.getString("anio"),
                         set.getString("descripcion")
                 };
             }
@@ -151,9 +152,9 @@ public class DMotor {
                     ma.nombre AS marca,
                     mo.nombre AS modelo,
                     COUNT(mt.id) AS cantidad_motores
-                FROM motor mt
-                JOIN marca ma ON mt.marca_id = ma.id
-                JOIN modelo mo ON mt.modelo_id = mo.id
+                FROM motores mt
+                JOIN marcas ma ON mt.marca_id = ma.id
+                JOIN modelos mo ON mt.modelo_id = mo.id
                 GROUP BY ma.nombre, mo.nombre
                 ORDER BY cantidad_motores DESC
                 """;

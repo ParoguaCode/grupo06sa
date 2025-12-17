@@ -14,13 +14,13 @@ public class BMotor {
         dMotor = new DMotor();
     }
     public void guardar(List<String> parametros) throws SQLException, ParseException {
-        dMotor.guardar(Integer.parseInt(parametros.getFirst()), Integer.parseInt(parametros.get(1)), parametros.get(2),Integer.parseInt(parametros.get(3)),
+        dMotor.guardar(Integer.parseInt(parametros.getFirst()), Integer.parseInt(parametros.get(1)), parametros.get(2), parametros.get(3),
                 parametros.get(4));
         dMotor.desconectar();
     }
 
     public void modificar(List<String> parametros) throws SQLException, ParseException {
-        dMotor.modificar(Integer.parseInt(parametros.get(0)), Integer.parseInt(parametros.get(1)),Integer.parseInt(parametros.get(2)), parametros.get(3), Integer.parseInt(parametros.get(4)),
+        dMotor.modificar(Integer.parseInt(parametros.get(0)), Integer.parseInt(parametros.get(1)),Integer.parseInt(parametros.get(2)), parametros.get(3), parametros.get(4),
                 parametros.get(5));
         dMotor.desconectar();
     }
