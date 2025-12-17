@@ -14,8 +14,11 @@ public class BModelo {
     }
 
     public void guardar(List<String> parametros) throws SQLException, ParseException {
-        dModelo.guardar(parametros.get(0));
-        dModelo.desconectar();
+        try {
+            dModelo.guardar(parametros.get(0));
+        } finally {
+            dModelo.desconectar();
+        }
     }
 
     public void modificar(List<String> parametros) throws SQLException, ParseException {

@@ -28,7 +28,7 @@ public class DModelo {
     }
 
     public void guardar(String nombre) throws SQLException, ParseException {
-        String query = "INSERT INTO modelo(nombre)" + " VALUES(?)";
+        String query = "INSERT INTO modelos(nombre, created_at, updated_at)" + " VALUES(?, NOW(), NOW())";
         PreparedStatement ps = Connection.connect().prepareStatement(query);
         ps.setString(1, nombre);
 
@@ -40,7 +40,7 @@ public class DModelo {
 
     public void modificar(int id, String nombre) {
         try {
-            String query = "UPDATE modelo SET nombre=?"
+            String query = "UPDATE modelos SET nombre=?, updated_at=NOW()"
                     + " WHERE id=?";
             PreparedStatement ps = Connection.connect().prepareStatement(query);
             ps.setString(1, nombre);
@@ -58,7 +58,7 @@ public class DModelo {
 
     public void eliminar(int id) {
         try {
-            String query = "DELETE FROM modelo WHERE id=?";
+            String query = "DELETE FROM modelos WHERE id=?";
             PreparedStatement ps = Connection.connect().prepareStatement(query);
             ps.setInt(1, id);
 
@@ -74,7 +74,7 @@ public class DModelo {
     public List<String[]> listar() {
         List<String[]> modelos = new ArrayList<>();
         try {
-            String query = "SELECT * FROM modelo";
+            String query = "SELECT * FROM modelos ORDER BY id ASC";
             PreparedStatement ps = Connection.connect().prepareStatement(query);
             ResultSet set = ps.executeQuery();
             while (set.next()) {
@@ -92,7 +92,7 @@ public class DModelo {
     public ArrayList<String[]>listarGrafica(){
         ArrayList<String[]> modelos = new ArrayList<>();
         try {
-            String query = "SELECT nombre, COUNT(*) AS cantidad FROM modelo "
+            String query = "SELECT nombre, COUNT(*) AS cantidad FROM modelos "
                     + "GROUP BY nombre";
             PreparedStatement ps = Connection.connect().prepareStatement(query);
             ResultSet set = ps.executeQuery();
@@ -111,7 +111,7 @@ public class DModelo {
     public String[] ver(int id) {
         String[] modelo = null;
         try {
-            String query = "SELECT * FROM modelo WHERE id=?";
+            String query = "SELECT * FROM modelos WHERE id=?";
             PreparedStatement ps = Connection.connect().prepareStatement(query);
             ps.setInt(1, id);
             ResultSet set = ps.executeQuery();
