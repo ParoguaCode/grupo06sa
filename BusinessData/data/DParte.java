@@ -29,7 +29,7 @@ public class DParte {
     }
 
     public void guardar(int motorId, String nombre) throws SQLException {
-        String query = "INSERT INTO parte (motor_id, nombre) VALUES (?, ?)";
+        String query = "INSERT INTO partes (motor_id, nombre, created_at, updated_at) VALUES (?, ?, NOW(), NOW())";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setInt(1, motorId);
         ps.setString(2, nombre);
@@ -42,7 +42,7 @@ public class DParte {
     }
     public void modificar(int id, int motor_id, String nombre){
         try {
-            String query = "UPDATE parte SET motor_id=?, nombre=?"
+            String query = "UPDATE partes SET motor_id=?, nombre=?, updated_at=NOW()"
                     + " WHERE id=?";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ps.setInt(1, motor_id);
@@ -57,7 +57,7 @@ public class DParte {
         }
     }
     public void eliminar(int id) throws SQLException {
-        String query = "DELETE FROM parte WHERE id=?";
+        String query = "DELETE FROM partes WHERE id=?";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setInt(1, id);
 
@@ -69,7 +69,7 @@ public class DParte {
     }
     public List<String[]> listar() throws SQLException {
         List<String[]> partes = new ArrayList<>();
-        String query = "SELECT * FROM parte";
+        String query = "SELECT * FROM partes ORDER BY id ASC";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ResultSet set = ps.executeQuery();
         while(set.next()) {
@@ -83,7 +83,7 @@ public class DParte {
     }
     public String[] ver(int id) throws SQLException {
         String[] parte = null;
-        String query = "SELECT * FROM parte WHERE id=?";
+        String query = "SELECT * FROM partes WHERE id=?";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setInt(1, id);
         ResultSet set = ps.executeQuery();
@@ -115,10 +115,10 @@ public class DParte {
                     mo.nombre AS modelo,
                     m.numero_serie AS serie,
                     COUNT(p.id) AS cantidad_partes
-                FROM parte p
-                JOIN motor m ON p.motor_id = m.id
-                JOIN marca ma ON m.marca_id = ma.id
-                JOIN modelo mo ON m.modelo_id = mo.id
+                FROM partes p
+                JOIN motores m ON p.motor_id = m.id
+                JOIN marcas ma ON m.marca_id = ma.id
+                JOIN modelos mo ON m.modelo_id = mo.id
                 GROUP BY ma.nombre, mo.nombre, m.numero_serie
                 ORDER BY cantidad_partes DESC
                 """;

@@ -23,7 +23,7 @@ public class ParteValidator {
     }
 
     public boolean motorExisteEnBD(int motorId) {
-        String query = "SELECT COUNT(*) FROM motor WHERE id = ?";
+        String query = "SELECT COUNT(*) FROM motores WHERE id = ?";
         try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
             ps.setInt(1, motorId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -43,13 +43,9 @@ public class ParteValidator {
     // metodo para validad los parametros de la parte
     public static void validarParametrosParte(List<String> parametros) {
         if (parametros.size() != 2) {
-            throw new IllegalArgumentException("Se requieren exactamente 2 parámetros: nombre y motorId.");
+            throw new IllegalArgumentException("Se requieren exactamente 2 parámetros: motor_id y nombre.");
         }
         ParteValidator validator = new ParteValidator();
-        // validar cada parametro, nombre y motorId que exista en la base de datos
-        if (!validarNombre(parametros.get(0))) {
-            throw new IllegalArgumentException("El nombre de la parte no es válido.");
-        }
         String motorIdStr = parametros.get(0);
         try {
             int motorId = Integer.parseInt(motorIdStr);
@@ -59,6 +55,8 @@ public class ParteValidator {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("ID de motor no válido");
         }
-
+        if (!validarNombre(parametros.get(1))) {
+            throw new IllegalArgumentException("El nombre de la parte no es válido.");
+        }
     }
 }

@@ -18,11 +18,14 @@ public class BParte {
     }
 
     public void guardar(List<String> parametros) throws SQLException {
-        // parametros: [motor_id, nombre]
+        ParteValidator.validarParametrosParte(parametros);
         int motorId = Integer.parseInt(parametros.get(0));
         String nombre = parametros.get(1);
-        dParte.guardar(motorId, nombre);
-        dParte.desconectar();
+        try {
+            dParte.guardar(motorId, nombre);
+        } finally {
+            dParte.desconectar();
+        }
     }
 
     public void modificar(List<String> parametros) throws SQLException {
