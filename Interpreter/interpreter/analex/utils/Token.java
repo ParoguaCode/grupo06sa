@@ -26,6 +26,7 @@ public class Token {
     public static final int SERVICIO = 118;
     public static final int INCIDENCIA = 119;
     public static final int ORDENTRABAJO = 120;
+    public static final int ORDENTRABAJOSERVICIO = 121;
 
     public static final int PEDIDO = 123;
     public static final int PARTE = 124;
@@ -71,6 +72,7 @@ public class Token {
 
     // Lexema para OrdenTrabajo
     public static final String LEXEME_ORDENTRABAJO = "ordentrabajo";
+    public static final String LEXEME_ORDENTRABAJOSERVICIO = "ordentrabajoservicio";
 
     public static final String LEXEME_PEDIDO = "pedido";
 
@@ -218,6 +220,8 @@ public class Token {
                 return LEXEME_INCIDENCIA;
             case ORDENTRABAJO:
                 return LEXEME_ORDENTRABAJO;
+            case ORDENTRABAJOSERVICIO:
+                return LEXEME_ORDENTRABAJOSERVICIO;
 
             case PAGO:
                 return LEXEME_PAGO;
@@ -305,6 +309,8 @@ public class Token {
                 return INCIDENCIA;
             case LEXEME_ORDENTRABAJO:
                 return ORDENTRABAJO;
+            case LEXEME_ORDENTRABAJOSERVICIO:
+                return ORDENTRABAJOSERVICIO;
 
             case LEXEME_PAGO:
                 return PAGO;

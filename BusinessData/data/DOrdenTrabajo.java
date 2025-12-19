@@ -19,7 +19,7 @@ public class DOrdenTrabajo {
     String dbPort = dotenv.get("DB_PORT");
     String dbName = dotenv.get("DB_NAME");
 
-    public static final String[] HEADERS = {"id", "cliente_id", "mecanico_id", "estado", "fecha_inicio", "fecha_fin", "total", "descripcion"};
+    public static final String[] HEADERS = {"ID", "CLIENTE", "USUARIO", "MOTOR_ID", "ESTADO", "FECHAINICIO", "FECHAFIN", "TOTAL", "DESCRIPCION"};
 
     private final SqlConnection connection;
 
@@ -27,15 +27,17 @@ public class DOrdenTrabajo {
         connection = new SqlConnection(dbUser, dbPassword, dbHost, dbPort, dbName);
     }
 
-    public void guardar(int clienteId, int mecanicoId, String descripcion)
+    public void guardar(int clienteId, int usuarioId, int motorId, String descripcion)
             throws SQLException, ParseException {
 
-        String query = "INSERT INTO OrdenTrabajo (cliente_id, mecanico_id, estado, descripcion) VALUES (?, ?, 'pendiente', ?)";
+        String query = "INSERT INTO orden_trabajos (fechainicio, descripcion, total, estado, cliente_id, usuario_id, motor_id, created_at, updated_at) VALUES (CURRENT_DATE, ?, 0, 'pendiente', ?, ?, ?, NOW(), NOW())";
         try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
-            ps.setInt(1, clienteId);
-            ps.setInt(2, mecanicoId);
-            ps.setString(3, descripcion);            if (ps.executeUpdate() == 0) {
-                throw new SQLException("No se insertó ninguna fila en OrdenTrabajo");
+            ps.setString(1, descripcion);
+            ps.setInt(2, clienteId);
+            ps.setInt(3, usuarioId);
+            ps.setInt(4, motorId);
+            if (ps.executeUpdate() == 0) {
+                throw new SQLException("No se insertó ninguna fila en orden_trabajos");
             }
 
             System.out.println("✔ Orden de trabajo registrada correctamente");
@@ -64,12 +66,11 @@ public class DOrdenTrabajo {
         }
     }
 
-    public void modificar(int id, int clienteId, int mecanicoId, String nuevoEstado, String descripcion)
+    public void modificar(int id, int clienteId, int usuarioId, int motorId, String nuevoEstado, String descripcion)
             throws SQLException {
         
-        // Primero obtener el estado actual
         String estadoActual;
-        String queryEstado = "SELECT estado FROM OrdenTrabajo WHERE id = ?";
+        String queryEstado = "SELECT estado FROM orden_trabajos WHERE id = ?";
         try (PreparedStatement ps = connection.connect().prepareStatement(queryEstado)) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
@@ -84,25 +85,28 @@ public class DOrdenTrabajo {
         validarTransicionEstado(estadoActual, nuevoEstado);
 
         String query = """
-            UPDATE OrdenTrabajo 
+            UPDATE orden_trabajos 
             SET cliente_id = ?, 
-                mecanico_id = ?, 
+                usuario_id = ?, 
+                motor_id = ?,
                 estado = ?,
-                fecha_fin = CASE 
+                fechafin = CASE 
                     WHEN ? = 'terminado' THEN CURRENT_DATE 
-                    ELSE NULL 
+                    ELSE fechafin 
                 END,
-                descripcion = ?
+                descripcion = ?,
+                updated_at = NOW()
             WHERE id = ?""";
         try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
             ps.setInt(1, clienteId);
-            ps.setInt(2, mecanicoId);
-            ps.setString(3, nuevoEstado);
-            ps.setString(4, nuevoEstado); // Para la condición CASE (solo terminado)
-            ps.setString(5, descripcion);
-            ps.setInt(6, id);
+            ps.setInt(2, usuarioId);
+            ps.setInt(3, motorId);
+            ps.setString(4, nuevoEstado);
+            ps.setString(5, nuevoEstado);
+            ps.setString(6, descripcion);
+            ps.setInt(7, id);
             if (ps.executeUpdate() == 0) {
-                throw new SQLException("No se modificó ninguna fila en OrdenTrabajo");
+                throw new SQLException("No se modificó ninguna fila en orden_trabajos");
             }
 
             System.out.println("✔ Orden de trabajo modificada correctamente");
@@ -115,12 +119,12 @@ public class DOrdenTrabajo {
 
     // ELIMINAR
     public void eliminar(int id) throws SQLException {
-    String query = "DELETE FROM OrdenTrabajo WHERE id=?";
+        String query = "DELETE FROM orden_trabajos WHERE id=?";
         try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
             ps.setInt(1, id);
 
             if (ps.executeUpdate() == 0) {
-                throw new SQLException("No se eliminó ninguna fila en OrdenTrabajo");
+                throw new SQLException("No se eliminó ninguna fila en orden_trabajos");
             }
 
             System.out.println("✔ Orden de trabajo eliminada correctamente");
@@ -136,32 +140,22 @@ public class DOrdenTrabajo {
         String query = """
             SELECT 
                 ot.id,
-                u1.nombre AS cliente,
-                u2.nombre AS mecanico,
+                c.nombre AS cliente,
+                u.name AS usuario,
+                m.id AS motor_id,
                 ot.estado,
-                ot.fecha_inicio,
+                TO_CHAR(ot.fechainicio, 'YYYY-MM-DD') AS fechainicio,
                 CASE
-                    WHEN ot.fecha_fin IS NOT NULL THEN TO_CHAR(ot.fecha_fin, 'DD/MM/YYYY')
-                    WHEN ot.estado = 'terminado' THEN TO_CHAR(CURRENT_DATE, 'DD/MM/YYYY')
-                    ELSE CASE ot.estado
-                        WHEN 'pendiente' THEN 'Pendiente'
-                        WHEN 'aprobado' THEN 'Aprobado'
-                        WHEN 'proceso' THEN 'En proceso'
-                        ELSE ot.estado
-                    END
-                END AS fecha_fin,
+                    WHEN ot.fechafin IS NOT NULL THEN TO_CHAR(ot.fechafin, 'YYYY-MM-DD')
+                    WHEN ot.estado = 'terminado' THEN TO_CHAR(CURRENT_DATE, 'YYYY-MM-DD')
+                    ELSE 'en proceso'
+                END AS fechafin,
                 COALESCE(ot.total, 0) AS total,
-                ot.descripcion,
-                CASE ot.estado
-                    WHEN 'pendiente' THEN 'Pendiente de aprobación'
-                    WHEN 'aprobado' THEN 'Aprobado, pendiente de ejecución'
-                    WHEN 'proceso' THEN 'En proceso'
-                    WHEN 'terminado' THEN 'Terminado el ' || COALESCE(TO_CHAR(ot.fecha_fin, 'DD/MM/YYYY'), TO_CHAR(CURRENT_DATE, 'DD/MM/YYYY'))
-                    ELSE ot.estado
-                END AS estado_desc
-            FROM OrdenTrabajo ot
-            JOIN Usuarios u1 ON ot.cliente_id = u1.id
-            JOIN Usuarios u2 ON ot.mecanico_id = u2.id
+                ot.descripcion
+            FROM orden_trabajos ot
+            JOIN clientes c ON ot.cliente_id = c.id
+            JOIN users u ON ot.usuario_id = u.id
+            JOIN motores m ON ot.motor_id = m.id
             ORDER BY ot.id ASC
         """;
 
@@ -172,10 +166,11 @@ public class DOrdenTrabajo {
                 ordenes.add(new String[]{
                         String.valueOf(rs.getInt("id")),
                         rs.getString("cliente"),
-                        rs.getString("mecanico"),
+                        rs.getString("usuario"),
+                        String.valueOf(rs.getInt("motor_id")),
                         rs.getString("estado"),
-                        rs.getString("fecha_inicio"),
-                            rs.getString("fecha_fin"),
+                        rs.getString("fechainicio"),
+                        rs.getString("fechafin"),
                         rs.getString("total"),
                         rs.getString("descripcion")
                 });
@@ -192,26 +187,24 @@ public class DOrdenTrabajo {
     public String[] ver(int id) {
         String[] orden = null;
         String query = """
-            SELECT ot.id,
-                   u1.nombre AS cliente,
-                   u2.nombre AS mecanico,
-                   ot.estado,
-                   ot.fecha_inicio,
-                   CASE
-                       WHEN ot.fecha_fin IS NOT NULL THEN TO_CHAR(ot.fecha_fin, 'DD/MM/YYYY')
-                       WHEN ot.estado = 'terminado' THEN TO_CHAR(CURRENT_DATE, 'DD/MM/YYYY')
-                       ELSE CASE ot.estado
-                           WHEN 'pendiente' THEN 'Pendiente'
-                           WHEN 'aprobado' THEN 'Aprobado'
-                           WHEN 'proceso' THEN 'En proceso'
-                           ELSE ot.estado
-                       END
-                   END AS fecha_fin,
-                   COALESCE(ot.total, 0) AS total,
-                   ot.descripcion
-            FROM OrdenTrabajo ot
-            JOIN usuarios u1 ON ot.cliente_id = u1.id
-            JOIN usuarios u2 ON ot.mecanico_id = u2.id
+            SELECT 
+                ot.id,
+                c.nombre AS cliente,
+                u.name AS usuario,
+                m.id AS motor_id,
+                ot.estado,
+                TO_CHAR(ot.fechainicio, 'YYYY-MM-DD') AS fechainicio,
+                CASE
+                    WHEN ot.fechafin IS NOT NULL THEN TO_CHAR(ot.fechafin, 'YYYY-MM-DD')
+                    WHEN ot.estado = 'terminado' THEN TO_CHAR(CURRENT_DATE, 'YYYY-MM-DD')
+                    ELSE 'en proceso'
+                END AS fechafin,
+                COALESCE(ot.total, 0) AS total,
+                ot.descripcion
+            FROM orden_trabajos ot
+            JOIN clientes c ON ot.cliente_id = c.id
+            JOIN users u ON ot.usuario_id = u.id
+            JOIN motores m ON ot.motor_id = m.id
             WHERE ot.id = ?
         """;
 
@@ -223,10 +216,11 @@ public class DOrdenTrabajo {
                 orden = new String[]{
                         String.valueOf(rs.getInt("id")),
                         rs.getString("cliente"),
-                        rs.getString("mecanico"),
+                        rs.getString("usuario"),
+                        String.valueOf(rs.getInt("motor_id")),
                         rs.getString("estado"),
-                        rs.getString("fecha_inicio"),
-                        rs.getString("fecha_fin"),
+                        rs.getString("fechainicio"),
+                        rs.getString("fechafin"),
                         rs.getString("total"),
                         rs.getString("descripcion")
                 };
@@ -242,8 +236,8 @@ public class DOrdenTrabajo {
     public List<String[]> ayuda() throws SQLException {
         List<String[]> ayudas = new ArrayList<>();
 
-        String registrar = " ordentrabajo agregar [cliente_id; mecanico_id; descripcion]";
-        String editar = " ordentrabajo modificar [orden_id; cliente_id; mecanico_id; estado; descripcion]";
+        String registrar = " ordentrabajo agregar [cliente_id; usuario_id; motor_id; descripcion]";
+        String editar = " ordentrabajo modificar [orden_id; cliente_id; usuario_id; motor_id; estado; descripcion]";
         String eliminar = " ordentrabajo eliminar [orden_id]";
         String ver = " ordentrabajo ver [orden_id]";
         String mostrar = " ordentrabajo mostrar";
@@ -251,10 +245,10 @@ public class DOrdenTrabajo {
         
         String estados = """
             Estados válidos:
-            - pendiente → aprobado, proceso, terminado
-            - aprobado → proceso, terminado
-            - proceso → terminado
-            - terminado (estado final)
+            - pendiente
+            - aprobado
+            - proceso
+            - terminado
             """;
 
         ayudas.add(new String[]{String.valueOf(1), "Registrar ORDEN DE TRABAJO", registrar});
@@ -279,8 +273,8 @@ public class DOrdenTrabajo {
                     ELSE estado
                 END AS estado_desc,
                 COUNT(*) AS cantidad,
-                ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM OrdenTrabajo), 2) AS porcentaje
-            FROM OrdenTrabajo
+                ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM orden_trabajos), 2) AS porcentaje
+            FROM orden_trabajos
             GROUP BY estado
             ORDER BY 
                 CASE estado
@@ -314,10 +308,10 @@ public class DOrdenTrabajo {
 
     public List<String[]> listarGraficaIngresosPorMecanico() throws SQLException {
         List<String[]> datos = new ArrayList<>();
-        String query = "SELECT u.nombre, SUM(ot.total) AS total_generado FROM OrdenTrabajo ot JOIN Usuarios u ON ot.mecanico_id = u.id WHERE ot.estado = 'terminado' GROUP BY u.nombre ORDER BY total_generado DESC";
+        String query = "SELECT u.name, SUM(ot.total) AS total_generado FROM orden_trabajos ot JOIN users u ON ot.usuario_id = u.id WHERE ot.estado = 'terminado' GROUP BY u.name ORDER BY total_generado DESC";
         try (Connection conn = connection.connect(); PreparedStatement ps = conn.prepareStatement(query); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                datos.add(new String[]{rs.getString("nombre"), rs.getString("total_generado")});
+                datos.add(new String[]{rs.getString("name"), rs.getString("total_generado")});
             }
         }
         return datos;
@@ -325,7 +319,7 @@ public class DOrdenTrabajo {
 
     public List<String[]> listarGraficaIngresosPorMes() throws SQLException {
         List<String[]> datos = new ArrayList<>();
-        String query = "SELECT TO_CHAR(fecha_inicio, 'YYYY-MM') AS mes, SUM(total) AS total_mes FROM OrdenTrabajo WHERE estado = 'terminado' GROUP BY TO_CHAR(fecha_inicio, 'YYYY-MM') ORDER BY mes";
+        String query = "SELECT TO_CHAR(fechainicio, 'YYYY-MM') AS mes, SUM(total) AS total_mes FROM orden_trabajos WHERE estado = 'terminado' GROUP BY TO_CHAR(fechainicio, 'YYYY-MM') ORDER BY mes";
         try (Connection conn = connection.connect(); PreparedStatement ps = conn.prepareStatement(query); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 datos.add(new String[]{rs.getString("mes"), rs.getString("total_mes")});
@@ -337,7 +331,7 @@ public class DOrdenTrabajo {
     // 💰 ACTUALIZAR TOTAL (según servicios asociados)
     public void actualizarTotal(int ordenId) throws SQLException {
         String query = """
-            UPDATE orden_trabajo
+            UPDATE orden_trabajos
             SET total = (
                 SELECT COALESCE(SUM(precio * cantidad), 0)
                 FROM servicio

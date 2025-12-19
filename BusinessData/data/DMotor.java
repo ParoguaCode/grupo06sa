@@ -90,7 +90,7 @@ public class DMotor {
     public List<String[]> listar() {
         List<String[]> motores = new ArrayList<>();
         try {
-            String query = "SELECT * FROM motores ORDER BY id ASC";
+            String query = "SELECT * FROM motores ORDER BY id DESC";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ResultSet set = ps.executeQuery();
             while (set.next()) {

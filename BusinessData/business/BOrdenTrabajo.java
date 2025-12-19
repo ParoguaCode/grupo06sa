@@ -16,30 +16,30 @@ public class BOrdenTrabajo {
 
     // GUARDAR
     public void guardar(List<String> parametros) throws SQLException, ParseException {
-        // [cliente_id, mecanico_id, descripcion]
-        if (parametros.size() < 3) {
-            throw new IllegalArgumentException("Se requieren 3 parámetros: cliente_id, mecanico_id, descripcion");
+        if (parametros.size() < 4) {
+            throw new IllegalArgumentException("Se requieren 4 parámetros: cliente_id, usuario_id, motor_id, descripcion");
         }
         dOrden.guardar(
                 Integer.parseInt(parametros.get(0)),
                 Integer.parseInt(parametros.get(1)),
-                parametros.get(2)
+                Integer.parseInt(parametros.get(2)),
+                parametros.get(3)
         );
         dOrden.desconectar();
     }
 
     //  MODIFICAR
     public void modificar(List<String> parametros) throws SQLException {
-        // [id, cliente_id, mecanico_id, estado, descripcion]
-        if (parametros.size() < 5) {
-            throw new IllegalArgumentException("Se requieren 5 parámetros: id, cliente_id, mecanico_id, estado, descripcion");
+        if (parametros.size() < 6) {
+            throw new IllegalArgumentException("Se requieren 6 parámetros: id, cliente_id, usuario_id, motor_id, estado, descripcion");
         }
         dOrden.modificar(
                 Integer.parseInt(parametros.get(0)),
                 Integer.parseInt(parametros.get(1)),
                 Integer.parseInt(parametros.get(2)),
-                parametros.get(3),
-                parametros.get(4)
+                Integer.parseInt(parametros.get(3)),
+                parametros.get(4),
+                parametros.get(5)
         );
         dOrden.desconectar();
     }
@@ -140,10 +140,10 @@ public class BOrdenTrabajo {
         int i = 1;
 
         ayudas.add(new String[]{String.valueOf(i++), "Registrar Orden", 
-            "ordentrabajo agregar [cliente_id; mecanico_id; descripcion]"});
+            "ordentrabajo agregar [cliente_id; usuario_id; motor_id; descripcion]"});
         
         ayudas.add(new String[]{String.valueOf(i++), "Modificar Orden", 
-            "ordentrabajo modificar [orden_id; cliente_id; mecanico_id; estado; descripcion]"});
+            "ordentrabajo modificar [orden_id; cliente_id; usuario_id; motor_id; estado; descripcion]"});
         
         ayudas.add(new String[]{String.valueOf(i++), "Eliminar Orden", 
             "ordentrabajo eliminar [orden_id]"});
@@ -161,7 +161,7 @@ public class BOrdenTrabajo {
             "ordentrabajo ayuda"});
 
         ayudas.add(new String[]{String.valueOf(i), "Estados válidos", 
-            "pendiente, en_progreso, terminado, cancelado"});
+            "pendiente, aprobado, proceso, terminado"});
 
         return ayudas;
     }

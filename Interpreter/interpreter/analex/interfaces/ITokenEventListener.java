@@ -19,6 +19,7 @@ public interface ITokenEventListener {
 //Alex
     void incidencia(TokenEvent event);
     void ordentrabajo(TokenEvent event);
+    void ordentrabajoservicio(TokenEvent event);
 
     void reporte(TokenEvent event);
     void pago(TokenEvent event);

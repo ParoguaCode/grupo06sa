@@ -86,7 +86,7 @@ public class DCliente {
     public List<String[]> listar() {
         List<String[]> clientes = new ArrayList<>();
         try {
-            String query = "SELECT * FROM clientes ORDER BY id ASC";
+            String query = "SELECT * FROM clientes ORDER BY id DESC";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ResultSet set = ps.executeQuery();
             while (set.next()) {

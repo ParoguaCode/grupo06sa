@@ -201,6 +201,10 @@ public class Main {
 
             }
             @Override
+            public void ordentrabajoservicio(TokenEvent tokenEvent){
+            
+            }
+            @Override
             public void reporte(TokenEvent event) {
 
             }

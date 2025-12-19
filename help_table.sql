@@ -62,16 +62,16 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 
 -- CU4: Gestionar Servicios
 ('CU4: Gestionar Servicios', 'Listar Servicios', 'servicio mostrar', 'servicio mostrar'),
-('CU4: Gestionar Servicios', 'Registrar Servicio', 'servicio agregar [orden_id; descripcion; precio]', 'servicio agregar [1; cambio de valvulas; 150]'),
-('CU4: Gestionar Servicios', 'Editar Servicio', 'servicio modificar [servicio_id; orden_id; descripcion; precio]', 'servicio modificar [1; 1; cambio de valvulas; 200]'),
+('CU4: Gestionar Servicios', 'Registrar Servicio', 'servicio agregar [nombre; descripcion; costo]', 'servicio agregar [Alineación; Ajuste básico de dirección; 120.00]'),
+('CU4: Gestionar Servicios', 'Editar Servicio', 'servicio modificar [servicio_id; nombre; descripcion; costo]', 'servicio modificar [1; Balanceo; Balanceo y revisión; 140.00]'),
 ('CU4: Gestionar Servicios', 'Eliminar Servicio', 'servicio eliminar [servicio_id]', 'servicio eliminar [1]'),
 ('CU4: Gestionar Servicios', 'Ver Servicio', 'servicio ver [servicio_id]', 'servicio ver [2]'),
 ('CU4: Gestionar Servicios', 'Reporte de Servicios', 'servicio reporte', 'servicio reporte'),
 
 -- CU5: Gestionar OrdenTrabajos
 ('CU5: Gestionar OrdenTrabajos', 'Listar OrdenTrabajos', 'ordentrabajo mostrar', 'ordentrabajo mostrar'),
-('CU5: Gestionar OrdenTrabajos', 'Registrar OrdenTrabajo', 'ordentrabajo agregar [cliente_id; mecanico_id; descripcion]', 'ordentrabajo agregar [1; 3; cepillado culata]'),
-('CU5: Gestionar OrdenTrabajos', 'Editar OrdenTrabajo', 'ordentrabajo modificar [orden_id; cliente_id; mecanico_id; estado; descripcion]', 'ordentrabajo modificar [1; 5; 3;proceso;cambio de culata]'),
+('CU5: Gestionar OrdenTrabajos', 'Registrar OrdenTrabajo', 'ordentrabajo agregar [cliente_id; usuario_id; motor_id; descripcion]', 'ordentrabajo agregar [1; 3; 2; cepillado culata]'),
+('CU5: Gestionar OrdenTrabajos', 'Editar OrdenTrabajo', 'ordentrabajo modificar [orden_id; cliente_id; usuario_id; motor_id; estado; descripcion]', 'ordentrabajo modificar [1; 5; 3; 2; proceso; cambio de culata]'),
 ('CU5: Gestionar OrdenTrabajos', 'Eliminar OrdenTrabajo', 'ordentrabajo eliminar [orden_id]', 'ordentrabajo eliminar [1]'),
 ('CU5: Gestionar OrdenTrabajos', 'Ver OrdenTrabajo', 'ordentrabajo ver [orden_id]', 'ordentrabajo ver [1]'),
 ('CU5: Gestionar OrdenTrabajos', 'Reporte de OrdenTrabajos (Estados)', 'ordentrabajo reporte', 'ordentrabajo reporte'),
@@ -112,4 +112,11 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 ('CU8: Reportes y Estadisticas', 'Editar Reporte', 'reporte modificar [reporte_id; estado; observaciones]', 'reporte modificar [1; entregado; Cliente informado sobre avance del trabajo]'),
 ('CU8: Reportes y Estadisticas', 'Eliminar Reporte', 'reporte eliminar [reporte_id]', 'reporte eliminar [1]'),
 ('CU8: Reportes y Estadisticas', 'Ver Reporte', 'reporte ver [reporte_id]', 'reporte ver [1]');
+
+INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
+('CU5: Gestionar OrdenTrabajoServicios', 'Listar OrdenTrabajoServicios', 'ordentrabajoservicio mostrar', 'ordentrabajoservicio mostrar'),
+('CU5: Gestionar OrdenTrabajoServicios', 'Registrar OrdenTrabajoServicio', 'ordentrabajoservicio agregar [orden_trabajo_id; servicio_id; cantidad; precio]', 'ordentrabajoservicio agregar [1; 2; 3; 120.00]'),
+('CU5: Gestionar OrdenTrabajoServicios', 'Editar OrdenTrabajoServicio', 'ordentrabajoservicio modificar [id; orden_trabajo_id; servicio_id; cantidad; precio]', 'ordentrabajoservicio modificar [4; 1; 2; 4; 130.00]'),
+('CU5: Gestionar OrdenTrabajoServicios', 'Eliminar OrdenTrabajoServicio', 'ordentrabajoservicio eliminar [id]', 'ordentrabajoservicio eliminar [4]'),
+('CU5: Gestionar OrdenTrabajoServicios', 'Ver OrdenTrabajoServicio', 'ordentrabajoservicio ver [id]', 'ordentrabajoservicio ver [4]');
 

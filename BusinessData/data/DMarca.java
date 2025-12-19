@@ -82,7 +82,7 @@ public class DMarca {
     public List<String[]> listar() {
         List<String[]> marcas = new ArrayList<>();
         try {
-            String query = "SELECT * FROM marcas ORDER BY id ASC";
+            String query = "SELECT * FROM marcas ORDER BY id DESC";
             PreparedStatement ps = connection.connect().prepareStatement(query);
             ResultSet set = ps.executeQuery();
             while (set.next()) {

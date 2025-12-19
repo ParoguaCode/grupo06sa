@@ -27,8 +27,21 @@ public class OrdenTrabajoValidator {
     // ===========================
     // VALIDACIONES EN BD
     // ===========================
-    public boolean usuarioExisteEnBD(int usuarioId) {
-        String query = "SELECT COUNT(*) FROM usuarios WHERE id = ?";
+    public boolean clienteExiste(int clienteId) {
+        String query = "SELECT COUNT(*) FROM clientes WHERE id = ?";
+        try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
+            ps.setInt(1, clienteId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean usuarioExiste(int usuarioId) {
+        String query = "SELECT COUNT(*) FROM users WHERE id = ?";
         try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
             ps.setInt(1, usuarioId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -40,14 +53,25 @@ public class OrdenTrabajoValidator {
         return false;
     }
 
-    public boolean esTipoUsuario(int usuarioId, String tipoEsperado) {
-        String query = "SELECT tipo FROM usuarios WHERE id = ?";
+    public boolean motorExiste(int motorId) {
+        String query = "SELECT COUNT(*) FROM motores WHERE id = ?";
         try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
-            ps.setInt(1, usuarioId);
+            ps.setInt(1, motorId);
             try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getString("tipo").equalsIgnoreCase(tipoEsperado);
-                }
+                if (rs.next()) return rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean ordenExiste(int ordenId) {
+        String query = "SELECT COUNT(*) FROM orden_trabajos WHERE id = ?";
+        try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
+            ps.setInt(1, ordenId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return rs.getInt(1) > 0;
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -82,58 +106,56 @@ public class OrdenTrabajoValidator {
         OrdenTrabajoValidator validator = new OrdenTrabajoValidator();
 
         try {
-            // Para crear una orden nueva (3 parámetros)
-            if (parametros.size() == 3) {
-                // cliente_id
+            if (parametros.size() == 4) {
                 int clienteId = Integer.parseInt(parametros.get(0));
-                if (!validator.usuarioExisteEnBD(clienteId)) {
+                if (!validator.clienteExiste(clienteId)) {
                     throw new IllegalArgumentException("El cliente especificado no existe");
                 }
-                if (!validator.esTipoUsuario(clienteId, "cliente")) {
-                    throw new IllegalArgumentException("El ID proporcionado no corresponde a un cliente");
+
+                int usuarioId = Integer.parseInt(parametros.get(1));
+                if (!validator.usuarioExiste(usuarioId)) {
+                    throw new IllegalArgumentException("El usuario especificado no existe");
                 }
 
-                // mecanico_id
-                int mecanicoId = Integer.parseInt(parametros.get(1));
-                if (!validator.usuarioExisteEnBD(mecanicoId)) {
-                    throw new IllegalArgumentException("El mecánico especificado no existe");
-                }
-                if (!validator.esTipoUsuario(mecanicoId, "mecanico")) {
-                    throw new IllegalArgumentException("El ID proporcionado no corresponde a un mecánico");
+                int motorId = Integer.parseInt(parametros.get(2));
+                if (!validator.motorExiste(motorId)) {
+                    throw new IllegalArgumentException("El motor especificado no existe");
                 }
 
-                // descripcion
-                if (!validarDescripcion(parametros.get(2))) {
+                if (!validarDescripcion(parametros.get(3))) {
                     throw new IllegalArgumentException("La descripción no puede estar vacía o exceder 255 caracteres");
                 }
             }
-            // Para modificar una orden (5 parámetros: id, cliente_id, mecanico_id, estado, descripcion)
-            else if (parametros.size() == 5) {
-                // Validar ID de la orden
-                Integer.parseInt(parametros.get(0));
+            else if (parametros.size() == 6) {
+                int ordenId = Integer.parseInt(parametros.get(0));
+                if (!validator.ordenExiste(ordenId)) {
+                    throw new IllegalArgumentException("La orden indicada no existe");
+                }
 
-                // cliente_id
                 int clienteId = Integer.parseInt(parametros.get(1));
-                if (!validator.usuarioExisteEnBD(clienteId) || !validator.esTipoUsuario(clienteId, "cliente")) {
+                if (!validator.clienteExiste(clienteId)) {
                     throw new IllegalArgumentException("Cliente inválido");
                 }
 
-                // mecanico_id
-                int mecanicoId = Integer.parseInt(parametros.get(2));
-                if (!validator.usuarioExisteEnBD(mecanicoId) || !validator.esTipoUsuario(mecanicoId, "mecanico")) {
-                    throw new IllegalArgumentException("Mecánico inválido");
+                int usuarioId = Integer.parseInt(parametros.get(2));
+                if (!validator.usuarioExiste(usuarioId)) {
+                    throw new IllegalArgumentException("Usuario inválido");
                 }
 
-                if (!validarEstado(parametros.get(3))) {
+                int motorId = Integer.parseInt(parametros.get(3));
+                if (!validator.motorExiste(motorId)) {
+                    throw new IllegalArgumentException("Motor inválido");
+                }
+
+                if (!validarEstado(parametros.get(4))) {
                     throw new IllegalArgumentException("Estado inválido. Estados permitidos: pendiente, aprobado, proceso, terminado");
                 }
 
-                // descripcion
-                if (!validarDescripcion(parametros.get(4))) {
+                if (!validarDescripcion(parametros.get(5))) {
                     throw new IllegalArgumentException("La descripción no puede estar vacía o exceder 255 caracteres");
                 }
             } else {
-                throw new IllegalArgumentException("Número de parámetros incorrecto. Se esperan 3 parámetros para crear o 5 para modificar");
+                throw new IllegalArgumentException("Número de parámetros incorrecto. Se esperan 4 parámetros para crear o 6 para modificar");
             }
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException("Error en formato de ID: " + e.getMessage());

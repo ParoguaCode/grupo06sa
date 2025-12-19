@@ -69,7 +69,7 @@ public class DParte {
     }
     public List<String[]> listar() throws SQLException {
         List<String[]> partes = new ArrayList<>();
-        String query = "SELECT * FROM partes ORDER BY id ASC";
+        String query = "SELECT * FROM partes ORDER BY id DESC";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ResultSet set = ps.executeQuery();
         while(set.next()) {

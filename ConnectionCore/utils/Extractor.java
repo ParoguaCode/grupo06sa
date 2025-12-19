@@ -139,7 +139,10 @@ public class Extractor {
             return "help";
         }
         try {
-            String decoded = MimeUtility.decodeText(subject);
+            // Inserta espacio entre encoded-words adyacentes sin separación: ...?==?UTF-8?...
+            String normalized = subject.replaceAll("\\?==\\?", "?= =?");
+            // Decodifica todos los encoded-words
+            String decoded = MimeUtility.decodeText(normalized);
             System.out.println("Subject decodificado: " + decoded);
             return decoded;
         } catch (UnsupportedEncodingException ex) {

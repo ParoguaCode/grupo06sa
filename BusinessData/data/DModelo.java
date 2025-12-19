@@ -74,7 +74,7 @@ public class DModelo {
     public List<String[]> listar() {
         List<String[]> modelos = new ArrayList<>();
         try {
-            String query = "SELECT * FROM modelos ORDER BY id ASC";
+            String query = "SELECT * FROM modelos ORDER BY id DESC";
             PreparedStatement ps = Connection.connect().prepareStatement(query);
             ResultSet set = ps.executeQuery();
             while (set.next()) {

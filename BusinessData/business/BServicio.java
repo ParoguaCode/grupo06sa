@@ -16,20 +16,16 @@ public class BServicio {
 
     // GUARDAR
     public void guardar(List<String> parametros) throws SQLException {
-        // [orden_trabajo_id, motor_id, nombre, descripcion, precio]
         dServicio.guardar(
-                Integer.parseInt(parametros.get(0)),
-                Integer.parseInt(parametros.get(1)),
-                parametros.get(2),
-                parametros.get(3),
-                Double.parseDouble(parametros.get(4))
+                parametros.get(0),
+                parametros.get(1),
+                Double.parseDouble(parametros.get(2))
         );
         dServicio.desconectar();
     }
 
     //  MODIFICAR
     public void modificar(List<String> parametros) throws SQLException {
-        // [id, nombre, descripcion, precio]
         dServicio.modificar(
                 Integer.parseInt(parametros.get(0)),
                 parametros.get(1),
@@ -53,13 +49,7 @@ public class BServicio {
         return servicios;
     }
 
-    // LISTAR POR ORDEN
-    public ArrayList<String[]> listarPorOrden(List<String> parametros) throws SQLException {
-        // [orden_id]
-        ArrayList<String[]> servicios = (ArrayList<String[]>) dServicio.listarPorOrden(Integer.parseInt(parametros.get(0)));
-        dServicio.desconectar();
-        return servicios;
-    }
+    
 
     // VER
     public ArrayList<String[]> ver(List<String> parametros) throws SQLException {
