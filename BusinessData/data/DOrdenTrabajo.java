@@ -27,7 +27,6 @@ public class DOrdenTrabajo {
         connection = new SqlConnection(dbUser, dbPassword, dbHost, dbPort, dbName);
     }
 
-    // GUARDAR
     public void guardar(int clienteId, int mecanicoId, String descripcion)
             throws SQLException, ParseException {
 
@@ -47,17 +46,16 @@ public class DOrdenTrabajo {
         }
     }
 
-    // Validar transición de estado
     private void validarTransicionEstado(String estadoActual, String nuevoEstado) throws SQLException {
         if (estadoActual.equals(nuevoEstado)) {
             return; // Mismo estado, no hay cambio
         }
 
         boolean transicionValida = switch (estadoActual) {
-            case "pendiente" -> nuevoEstado.equals("en_progreso") || nuevoEstado.equals("cancelado");
-            case "en_progreso" -> nuevoEstado.equals("terminado") || nuevoEstado.equals("cancelado");
-            case "terminado" -> false; // No se puede cambiar de terminado a otro estado
-            case "cancelado" -> false; // No se puede cambiar de cancelado a otro estado
+            case "pendiente" -> nuevoEstado.equals("aprobado") || nuevoEstado.equals("proceso") || nuevoEstado.equals("terminado");
+            case "aprobado" -> nuevoEstado.equals("proceso") || nuevoEstado.equals("terminado");
+            case "proceso" -> nuevoEstado.equals("terminado");
+            case "terminado" -> false;
             default -> false;
         };
 
@@ -66,7 +64,6 @@ public class DOrdenTrabajo {
         }
     }
 
-    //  MODIFICAR
     public void modificar(int id, int clienteId, int mecanicoId, String nuevoEstado, String descripcion)
             throws SQLException {
         
@@ -134,7 +131,6 @@ public class DOrdenTrabajo {
         }
     }
 
-    // LISTAR (con total calculado)
     public List<String[]> listar() {
         List<String[]> ordenes = new ArrayList<>();
         String query = """
@@ -149,18 +145,18 @@ public class DOrdenTrabajo {
                     WHEN ot.estado = 'terminado' THEN TO_CHAR(CURRENT_DATE, 'DD/MM/YYYY')
                     ELSE CASE ot.estado
                         WHEN 'pendiente' THEN 'Pendiente'
-                        WHEN 'en_progreso' THEN 'En progreso'
-                        WHEN 'cancelado' THEN 'Cancelado'
+                        WHEN 'aprobado' THEN 'Aprobado'
+                        WHEN 'proceso' THEN 'En proceso'
                         ELSE ot.estado
                     END
                 END AS fecha_fin,
                 COALESCE(ot.total, 0) AS total,
                 ot.descripcion,
                 CASE ot.estado
-                    WHEN 'pendiente' THEN 'Pendiente de inicio'
-                    WHEN 'en_progreso' THEN 'En progreso'
+                    WHEN 'pendiente' THEN 'Pendiente de aprobación'
+                    WHEN 'aprobado' THEN 'Aprobado, pendiente de ejecución'
+                    WHEN 'proceso' THEN 'En proceso'
                     WHEN 'terminado' THEN 'Terminado el ' || COALESCE(TO_CHAR(ot.fecha_fin, 'DD/MM/YYYY'), TO_CHAR(CURRENT_DATE, 'DD/MM/YYYY'))
-                    WHEN 'cancelado' THEN 'Cancelado'
                     ELSE ot.estado
                 END AS estado_desc
             FROM OrdenTrabajo ot
@@ -206,8 +202,8 @@ public class DOrdenTrabajo {
                        WHEN ot.estado = 'terminado' THEN TO_CHAR(CURRENT_DATE, 'DD/MM/YYYY')
                        ELSE CASE ot.estado
                            WHEN 'pendiente' THEN 'Pendiente'
-                           WHEN 'en_progreso' THEN 'En progreso'
-                           WHEN 'cancelado' THEN 'Cancelado'
+                           WHEN 'aprobado' THEN 'Aprobado'
+                           WHEN 'proceso' THEN 'En proceso'
                            ELSE ot.estado
                        END
                    END AS fecha_fin,
@@ -255,10 +251,10 @@ public class DOrdenTrabajo {
         
         String estados = """
             Estados válidos:
-            - pendiente → en_progreso, cancelado
-            - en_progreso → terminado, cancelado
+            - pendiente → aprobado, proceso, terminado
+            - aprobado → proceso, terminado
+            - proceso → terminado
             - terminado (estado final)
-            - cancelado (estado final)
             """;
 
         ayudas.add(new String[]{String.valueOf(1), "Registrar ORDEN DE TRABAJO", registrar});
@@ -277,9 +273,9 @@ public class DOrdenTrabajo {
             SELECT 
                 CASE estado
                     WHEN 'pendiente' THEN 'Pendientes'
-                    WHEN 'en_progreso' THEN 'En Progreso'
+                    WHEN 'aprobado' THEN 'Aprobadas'
+                    WHEN 'proceso' THEN 'En proceso'
                     WHEN 'terminado' THEN 'Terminadas'
-                    WHEN 'cancelado' THEN 'Canceladas'
                     ELSE estado
                 END AS estado_desc,
                 COUNT(*) AS cantidad,
@@ -288,10 +284,10 @@ public class DOrdenTrabajo {
             GROUP BY estado
             ORDER BY 
                 CASE estado
-                    WHEN 'en_progreso' THEN 1
-                    WHEN 'pendiente' THEN 2
-                    WHEN 'terminado' THEN 3
-                    WHEN 'cancelado' THEN 4
+                    WHEN 'pendiente' THEN 1
+                    WHEN 'aprobado' THEN 2
+                    WHEN 'proceso' THEN 3
+                    WHEN 'terminado' THEN 4
                     ELSE 5
                 END;
         """;

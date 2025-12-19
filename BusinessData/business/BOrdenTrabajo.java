@@ -67,8 +67,8 @@ public class BOrdenTrabajo {
                         && (estado != null && !"terminado".equalsIgnoreCase(estado))) {
                     String marcador;
                     if ("pendiente".equalsIgnoreCase(estado)) marcador = "Pendiente";
-                    else if ("en_progreso".equalsIgnoreCase(estado)) marcador = "En progreso";
-                    else if ("cancelado".equalsIgnoreCase(estado)) marcador = "Cancelado";
+                    else if ("aprobado".equalsIgnoreCase(estado)) marcador = "Aprobado";
+                    else if ("proceso".equalsIgnoreCase(estado)) marcador = "En proceso";
                     else marcador = "";
 
                     if (row.length > 5) row[5] = marcador;
@@ -95,8 +95,8 @@ public class BOrdenTrabajo {
                     && (estado != null && !"terminado".equalsIgnoreCase(estado))) {
                 String marcador;
                 if ("pendiente".equalsIgnoreCase(estado)) marcador = "Pendiente";
-                else if ("en_progreso".equalsIgnoreCase(estado)) marcador = "En progreso";
-                else if ("cancelado".equalsIgnoreCase(estado)) marcador = "Cancelado";
+                else if ("aprobado".equalsIgnoreCase(estado)) marcador = "Aprobado";
+                else if ("proceso".equalsIgnoreCase(estado)) marcador = "En proceso";
                 else marcador = "";
 
                 if (raw.length > 5) raw[5] = marcador;

@@ -61,9 +61,9 @@ public class OrdenTrabajoValidator {
     public static boolean validarEstado(String estado) {
         return estado != null && (
             estado.equalsIgnoreCase("pendiente") ||
-            estado.equalsIgnoreCase("en_progreso") ||
-            estado.equalsIgnoreCase("terminado") ||
-            estado.equalsIgnoreCase("cancelado")
+            estado.equalsIgnoreCase("aprobado") ||
+            estado.equalsIgnoreCase("proceso") ||
+            estado.equalsIgnoreCase("terminado")
         );
     }
 
@@ -124,9 +124,8 @@ public class OrdenTrabajoValidator {
                     throw new IllegalArgumentException("Mecánico inválido");
                 }
 
-                // estado
                 if (!validarEstado(parametros.get(3))) {
-                    throw new IllegalArgumentException("Estado inválido. Estados permitidos: pendiente, en_progreso, terminado, cancelado");
+                    throw new IllegalArgumentException("Estado inválido. Estados permitidos: pendiente, aprobado, proceso, terminado");
                 }
 
                 // descripcion
