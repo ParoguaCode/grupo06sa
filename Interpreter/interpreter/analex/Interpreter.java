@@ -90,6 +90,9 @@ public class Interpreter implements Runnable{
             case Token.MARCA:
                 listener.marca(token_event);
                 break;
+            case Token.CLIENTE:
+                listener.cliente(token_event);
+                break;
             case Token.MODELO:
                 listener.modelo(token_event);
                 break;
