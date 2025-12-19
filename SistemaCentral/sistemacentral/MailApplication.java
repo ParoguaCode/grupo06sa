@@ -46,6 +46,7 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
     private final BHelp bhelp;
 
     private final BMarca bmarca;
+    private final BCliente bcliente;
     private final BModelo bmodelo;
     private final BMotor bmotor;
     private final BParte bparte;
@@ -84,6 +85,7 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         bhelp = new BHelp();
 
         bmarca = new BMarca();
+        bcliente = new BCliente();
         bmodelo = new BModelo();
         bmotor =  new BMotor();
         bparte = new BParte();
@@ -209,7 +211,11 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         try {
             switch (event.getAction()) {
                 case Token.ADD -> {
-                    UsuarioValidator.validarParametrosUsuario(event.getParams());
+                    System.out.println("[MailApplication.usuario] Cantidad de parámetros recibidos: " + event.getParams().size());
+                    for (int i = 0; i < event.getParams().size(); i++) {
+                        System.out.println("[MailApplication.usuario] Param[" + i + "]: '" + event.getParams().get(i) + "'");
+                    }
+                    UsuarioValidator.validarParametrosUsuarioCrear(event.getParams());
                     busuario.guardar(event.getParams());
                     simpleNotifySuccess(event.getSender(), "Usuario registrado correctamente");
                 }
@@ -225,7 +231,7 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                 case Token.MODIFY -> {
                     List<String> paramsValidation = new ArrayList<>(event.getParams());
                     paramsValidation.removeFirst();
-                    UsuarioValidator.validarParametrosUsuario(paramsValidation);
+                    UsuarioValidator.validarParametrosUsuarioModificar(paramsValidation);
                     busuario.modificar(event.getParams());
                     simpleNotifySuccess(event.getSender(), "Usuario modificado correctamente");
                 }
@@ -619,8 +625,8 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                     }
                     
                     String nuevoEstado = paramsValidation.get(3);
-                    if (!nuevoEstado.matches("^(pendiente|en_progreso|terminado|cancelado)$")) {
-                        throw new IllegalArgumentException("Estado no válido. Estados permitidos: pendiente, en_progreso, terminado, cancelado");
+                    if (!nuevoEstado.matches("^(pendiente|aprobado|proceso|terminado)$")) {
+                        throw new IllegalArgumentException("Estado no válido. Estados permitidos: pendiente, aprobado, proceso, terminado");
                     }
                     
                     paramsValidation.removeFirst(); // quitar id
@@ -821,6 +827,56 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                     bmarca.listarGrafica();
                     tableGraficaSuccess(event.getSender(), "Gráfica de Marcas - Cantidad por estado",
                             bmarca.listarGrafica());
+                }
+            }
+
+        } catch (NumberFormatException ex) {
+            handleError(NUMBER_FORMAT_ERROR, event.getSender(), null);
+        } catch (IndexOutOfBoundsException ex) {
+            handleError(INDEX_OUT_OF_BOUND_ERROR, event.getSender(), null);
+        } catch (SQLException ex) {
+            handleError(CONSTRAINTS_ERROR, event.getSender(), null);
+        } catch (ParseException e) {
+            throw new RuntimeException(e);
+        } catch (IllegalArgumentException ex) {
+            handleError(VALIDATION_ERROR, event.getSender(), exceptionToListString(ex));
+        }
+    }
+    public void cliente(TokenEvent event) {
+        try {
+            switch (event.getAction()) {
+                case Token.ADD -> {
+                    ClienteValidator.validarParametrosCliente(event.getParams());
+                    bcliente.guardar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Cliente registrado correctamente");
+                }
+                case Token.GET -> {
+                    bcliente.listar();
+                    tableNotifySuccess(event.getSender(), "Lista de clientes", DCliente.HEADERS,
+                            bcliente.listar());
+                }
+                case Token.DELETE -> {
+                    bcliente.eliminar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Cliente eliminado correctamente");
+                }
+                case Token.MODIFY -> {
+                    List<String> paramsValidation = new ArrayList<>(event.getParams());
+                    paramsValidation.remove(0);
+                    ClienteValidator.validarParametrosCliente(paramsValidation);
+                    bcliente.modificar(event.getParams());
+                    simpleNotifySuccess(event.getSender(), "Cliente modificado correctamente");
+                }
+                case Token.VER -> {
+                    bcliente.ver(event.getParams());
+                    tableNotifySuccess(event.getSender(), "Cliente", DCliente.HEADERS,
+                            bcliente.ver(event.getParams()));
+                }
+                case Token.AYUDA -> tableNotifySuccessHelp(event.getSender(), "Comandos para el caso de uso CLIENTE",
+                        explication, headers2, (ArrayList<String[]>) bcliente.ayuda());
+                case Token.GRAFICA -> {
+                    bcliente.listarGrafica();
+                    tableGraficaSuccess(event.getSender(), "Gráfica de Clientes - Cantidad por cliente",
+                            bcliente.listarGrafica());
                 }
             }
 

@@ -25,7 +25,7 @@ public class DUsuario {
     String dbName = dotenv.get("DB_NAME");
 
     public static final String[] HEADERS
-            = {"ID", "NOMBRE", "EMAIL", "TELEFONO", "DIRECCION", "TIPO"};
+            = {"ID", "NOMBRE", "EMAIL", "TELEFONO", "DIRECCION", "ROL_ID"};
 
     private final SqlConnection connection;
 
@@ -33,16 +33,20 @@ public class DUsuario {
         connection = new SqlConnection(dbUser, dbPassword, dbHost, dbPort, dbName);
     }
 
-    public void guardar(String nombre, String email, String telefono, String direccion, String tipo) throws SQLException, ParseException {
+    public void guardar(String nombre, String email, String telefono, String direccion, String rolId) throws SQLException, ParseException {
 
-        String query = "INSERT INTO usuarios(nombre,email,telefono,direccion,tipo)"
-                + " values(?,?,?,?,?)";
+        String query = "INSERT INTO users(name,email,password,telefono,direccion,rol_id)"
+                + " values(?,?,?,?,?,?)";
         PreparedStatement ps = connection.connect().prepareStatement(query);
+        String defaultPassword = "password";
+        String salt = utils.BCrypt.gensalt(12);
+        String hashed = utils.BCrypt.hashpw(defaultPassword, salt);
         ps.setString(1, nombre);
         ps.setString(2, email);
-        ps.setString(3, telefono);
-        ps.setString(4, direccion);
-        ps.setString(5, tipo);
+        ps.setString(3, hashed);
+        ps.setString(4, telefono);
+        ps.setString(5, direccion);
+        ps.setInt(6, Integer.parseInt(rolId));
 
         if(ps.executeUpdate() == 0) {
             System.err.println("Class DUsuario.java dice: "
@@ -51,14 +55,14 @@ public class DUsuario {
         }
     }
 
-    public void editar(int id, String nombre, String email, String telefono, String direccion, String tipo) throws SQLException {
-        String query = "UPDATE usuarios SET nombre=?, email=?, telefono=?, direccion=?, tipo=? WHERE id=?";
+    public void editar(int id, String nombre, String email, String telefono, String direccion, String rolId) throws SQLException {
+        String query = "UPDATE users SET name=?, email=?, telefono=?, direccion=?, rol_id=? WHERE id=?";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setString(1, nombre);
         ps.setString(2, email);
         ps.setString(3, telefono);
         ps.setString(4, direccion);
-        ps.setString(5, tipo);
+        ps.setInt(5, Integer.parseInt(rolId));
         ps.setInt(6, id);
         if(ps.executeUpdate() == 0) {
             System.err.println("Class DUsuario.java dice: "
@@ -68,7 +72,7 @@ public class DUsuario {
     }
 
     public void eliminar(int id) throws SQLException {
-        String query = "DELETE FROM usuarios WHERE id=?";
+        String query = "DELETE FROM users WHERE id=?";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setInt(1, id);
         if(ps.executeUpdate() == 0) {
@@ -80,17 +84,17 @@ public class DUsuario {
 
     public List<String[]> listar() throws SQLException {
         List<String[]> usuarios = new ArrayList<>();
-        String query = "SELECT * FROM usuarios";
+        String query = "SELECT id, name, email, telefono, direccion, rol_id FROM users";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ResultSet set = ps.executeQuery();
         while(set.next()) {
             usuarios.add(new String[] {
                     String.valueOf(set.getInt("id")),
-                    set.getString("nombre"),
+                    set.getString("name"),
                     set.getString("email"),
                     set.getString("telefono"),
                     set.getString("direccion"),
-                    set.getString("tipo"),
+                    String.valueOf(set.getInt("rol_id")),
             });
         }
         return usuarios;
@@ -99,17 +103,21 @@ public class DUsuario {
     public List<String[]> listarGrafica() throws SQLException {
         List<String[]> usuarios = new ArrayList<>();
         String query = """
-                SELECT\s
-                    tipo AS tipo_usuario,\s
+                SELECT
+                    CASE rol_id
+                        WHEN 1 THEN 'propietario'
+                        WHEN 2 THEN 'mecanico'
+                        ELSE 'desconocido'
+                    END AS rol,
                     COUNT(*) AS cantidad
-                FROM Usuarios
-                GROUP BY tipo;
+                FROM users
+                GROUP BY rol_id;
                 """;
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ResultSet set = ps.executeQuery();
         while(set.next()) {
             usuarios.add(new String[] {
-                    set.getString("tipo_usuario"),
+                    set.getString("rol"),
                     set.getString("cantidad"),
             });
         }
@@ -118,18 +126,18 @@ public class DUsuario {
 
     public String[] ver(int id) throws SQLException {
         String[] usuario = null;
-        String query = "SELECT * FROM usuarios WHERE id=?";
+        String query = "SELECT id, name, email, telefono, direccion, rol_id FROM users WHERE id=?";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setInt(1, id);
         ResultSet set = ps.executeQuery();
         if(set.next()) {
             usuario = new String[] {
                     String.valueOf(set.getInt("id")),
-                    set.getString("nombre"),
+                    set.getString("name"),
                     set.getString("email"),
                     set.getString("telefono"),
                     set.getString("direccion"),
-                    set.getString("tipo"),
+                    String.valueOf(set.getInt("rol_id")),
             };
         }
         return usuario;
@@ -138,7 +146,7 @@ public class DUsuario {
     public boolean esPropietario(String correo) throws SQLException {
         boolean resp = false;
         System.out.println(correo);
-        String query = "SELECT * FROM usuarios WHERE tipo = 'Propietario' AND email=?";
+        String query = "SELECT * FROM users WHERE rol_id = 1 AND email=?";
         PreparedStatement statement = connection.connect().prepareStatement(query);
         statement.setString(1, correo);
         System.out.println(statement);
@@ -152,7 +160,7 @@ public class DUsuario {
 
     public int getIdByCorreo(String correo) throws SQLException {
         int id = -1;
-        String query = "SELECT * FROM usuarios WHERE email=?";
+        String query = "SELECT * FROM users WHERE email=?";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setString(1, correo);
 
@@ -166,8 +174,8 @@ public class DUsuario {
     public List<String[]> ayuda() throws SQLException {
         List<String[]> ayudas = new ArrayList<>();
 
-        String registrar = " usuario agregar [nombre; email; telefono; direccion; tipo]";
-        String editar = " usuario modificar [usuario_id; nombre; email; telefono; direccion; tipo]";
+        String registrar = " usuario agregar [nombre; email; telefono; direccion; rol_id(1=propietario,2=mecanico)]";
+        String editar = " usuario modificar [usuario_id; nombre; email; telefono; direccion; rol_id(1=propietario,2=mecanico)]";
         String eliminar = " usuario eliminar [usuario_id]";
         String ver = " usuario ver [usuario_id]";
         String mostrar = " usuario mostrar";

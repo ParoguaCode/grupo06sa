@@ -28,19 +28,23 @@ public class UsuarioValidator {
         return telefono == null || telefono.matches(patronTelefono);
     }
 
-    // Método para validar el tipo de usuario
-    public static boolean validarTipoUsuario(String tipoUsuario) {
-        return tipoUsuario != null && (tipoUsuario.equalsIgnoreCase("administrativo")
-                || tipoUsuario.equalsIgnoreCase("cliente") || tipoUsuario.equalsIgnoreCase("proveedor"));
+    public static boolean validarRolId(String rolIdStr) {
+        if (rolIdStr == null) {
+            return false;
+        }
+        try {
+            int rolId = Integer.parseInt(rolIdStr);
+            return rolId == 1 || rolId == 2;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
-    // Método para validar la dirección
     public static boolean validarDireccion(String direccion) {
         return direccion == null || direccion.length() <= 255;
     }
 
-    // Método para validar los parámetros del usuario
-    public static void validarParametrosUsuario(List<String> parametros) {
+    public static void validarParametrosUsuarioCrear(List<String> parametros) {
         if (parametros.size() != 5) {
             throw new IllegalArgumentException("Número de parámetros inválido");
         }
@@ -56,8 +60,29 @@ public class UsuarioValidator {
         if (!validarDireccion(parametros.get(3))) {
             throw new IllegalArgumentException("Dirección no válida");
         }
-        if (!validarTipoUsuario(parametros.get(4))) {
-            throw new IllegalArgumentException("El tipo de usuario debe ser 'administrativo' o 'cliente'");
+        if (!validarRolId(parametros.get(4))) {
+            throw new IllegalArgumentException("El rol de usuario debe ser 1 (propietario) o 2 (mecánico)");
+        }
+    }
+
+    public static void validarParametrosUsuarioModificar(List<String> parametros) {
+        if (parametros.size() != 5) {
+            throw new IllegalArgumentException("Número de parámetros inválido");
+        }
+        if (!validarNombre(parametros.get(0))) {
+            throw new IllegalArgumentException("Nombre no válido");
+        }
+        if (!validarEmail(parametros.get(1))) {
+            throw new IllegalArgumentException("Formato de correo electrónico no válido");
+        }
+        if (!validarNumeroTelefono(parametros.get(2))) {
+            throw new IllegalArgumentException("Formato de número de teléfono no válido");
+        }
+        if (!validarDireccion(parametros.get(3))) {
+            throw new IllegalArgumentException("Dirección no válida");
+        }
+        if (!validarRolId(parametros.get(4))) {
+            throw new IllegalArgumentException("El rol de usuario debe ser 1 (propietario) o 2 (mecánico)");
         }
     }
 }
