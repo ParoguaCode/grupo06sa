@@ -20,7 +20,7 @@ public class Token {
 
     public static final int MARCA = 114;
     public static final int MODELO = 115;
-
+    public static final int CLIENTE = 116;
     public static final int MOTOR = 117;
 
     public static final int SERVICIO = 118;
@@ -86,6 +86,7 @@ public class Token {
     public static final String LEXEME_MODELO = "modelo";
     public static final String LEXEME_MOTOR = "motor";
     public static final String LEXEME_PARTE = "parte";
+    public static final String LEXEME_CLIENTE = "cliente";
 //---------------------------
 
     //ajustar de acuerdo a sus acciones con valores en string
@@ -235,6 +236,8 @@ public class Token {
                 return LEXEME_MOTOR;
             case PARTE:
                 return LEXEME_PARTE;
+            case CLIENTE:
+                return LEXEME_CLIENTE;
             case REPORTE:
                 return LEXEME_REPORTE;
 
@@ -320,6 +323,8 @@ public class Token {
                 return MOTOR;
             case LEXEME_PARTE:
                 return PARTE;
+            case LEXEME_CLIENTE:
+                return CLIENTE;
 //---------------------------
             //ACTION    
             case LEXEME_ADD:
