@@ -14,8 +14,8 @@ CREATE TABLE Help (
 INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 -- CU1: Gestionar Usuarios
 ('CU1: Gestionar Usuarios', 'Listar Usuarios', 'usuario mostrar', 'usuario mostrar'),
-('CU1: Gestionar Usuarios', 'Registrar Usuario', 'usuario agregar [nombre; email; telefono; direccion; tipo]', 'usuario agregar [Juan; juan.perez@example.com; 1234567890; Calle Falsa 123; cliente]'),
-('CU1: Gestionar Usuarios', 'Editar Usuario', 'usuario modificar [usuario_id; nombre; email; telefono; direccion; tipo]', 'usuario modificar [1; Juan; juan.perez@example.com; 0987654321; Calle Falsa 456; cliente]'),
+('CU1: Gestionar Usuarios', 'Registrar Usuario', 'usuario agregar [name; email; telefono; direccion; rol_id(1=propietario,2=mecanico)]', 'usuario agregar [Juan Prop; user@example.com; 77712345; Calle Falsa 123; 1]'),
+('CU1: Gestionar Usuarios', 'Editar Usuario', 'usuario modificar [usuario_id; name; email; telefono; direccion; rol_id(1=propietario,2=mecanico)]', 'usuario modificar [1; Pedro Mec; pedro.mec@example.com; 77798765; Av. Central 456; 2]'),
 ('CU1: Gestionar Usuarios', 'Eliminar Usuario', 'usuario eliminar [usuario_id]', 'usuario eliminar [1]'),
 ('CU1: Gestionar Usuarios', 'Ver Usuario', 'usuario ver [usuario_id]', 'usuario ver [1]'),
 ('CU1: Gestionar Usuarios', 'Reporte de Usuario', 'usuario reporte', 'usuario reporte'),
@@ -27,6 +27,14 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 ('CU2: Gestionar Marcas', 'Eliminar Marca', 'marca eliminar [marca_id]', 'marca eliminar [1]'),
 ('CU2: Gestionar Marcas', 'Ver Marca', 'marca ver [marca_id]', 'marca ver [1]'),
 ('CU2: Gestionar Marcas', 'Reporte de Marca', 'marca reporte', 'marca reporte'),
+
+-- Gestionar Clientes
+('CU2: Gestionar Clientes', 'Listar Clientes', 'cliente mostrar', 'cliente mostrar'),
+('CU2: Gestionar Clientes', 'Registrar Cliente', 'cliente agregar [nombre; telefono]', 'cliente agregar [Juan Perez; 77712345]'),
+('CU2: Gestionar Clientes', 'Editar Cliente', 'cliente modificar [cliente_id; nombre; telefono]', 'cliente modificar [1; Juan Perez; 77754321]'),
+('CU2: Gestionar Clientes', 'Eliminar Cliente', 'cliente eliminar [cliente_id]', 'cliente eliminar [1]'),
+('CU2: Gestionar Clientes', 'Ver Cliente', 'cliente ver [cliente_id]', 'cliente ver [1]'),
+('CU2: Gestionar Clientes', 'Reporte de Clientes', 'cliente reporte', 'cliente reporte'),
 
 -- Gestionar Modelos
 ('CU2: Gestionar Modelos', 'Listar Modelos', 'modelo mostrar', 'modelo mostrar'),
@@ -63,7 +71,7 @@ INSERT INTO Help (cu, accion, parametros, ejemplo) VALUES
 -- CU5: Gestionar OrdenTrabajos
 ('CU5: Gestionar OrdenTrabajos', 'Listar OrdenTrabajos', 'ordentrabajo mostrar', 'ordentrabajo mostrar'),
 ('CU5: Gestionar OrdenTrabajos', 'Registrar OrdenTrabajo', 'ordentrabajo agregar [cliente_id; mecanico_id; descripcion]', 'ordentrabajo agregar [1; 3; cepillado culata]'),
-('CU5: Gestionar OrdenTrabajos', 'Editar OrdenTrabajo', 'ordentrabajo modificar [orden_id; cliente_id; mecanico_id; estado; descripcion]"', 'ordentrabajo modificar [1;5; 3;en_progreso;cambio de culata]'),
+('CU5: Gestionar OrdenTrabajos', 'Editar OrdenTrabajo', 'ordentrabajo modificar [orden_id; cliente_id; mecanico_id; estado; descripcion]', 'ordentrabajo modificar [1; 5; 3;proceso;cambio de culata]'),
 ('CU5: Gestionar OrdenTrabajos', 'Eliminar OrdenTrabajo', 'ordentrabajo eliminar [orden_id]', 'ordentrabajo eliminar [1]'),
 ('CU5: Gestionar OrdenTrabajos', 'Ver OrdenTrabajo', 'ordentrabajo ver [orden_id]', 'ordentrabajo ver [1]'),
 ('CU5: Gestionar OrdenTrabajos', 'Reporte de OrdenTrabajos (Estados)', 'ordentrabajo reporte', 'ordentrabajo reporte'),
