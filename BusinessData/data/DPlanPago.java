@@ -29,32 +29,31 @@ public class DPlanPago {
     }
 
     public void guardar(int ordenTrabajoId, double montoTotal, int numeroCuotas, double montoPorCuota,
-                        String fechaInicio, String fechaFin, String estado, String observacion) throws SQLException {
-        String query = "INSERT INTO planpago (orden_trabajo_id, monto_total, numero_cuotas, monto_por_cuota, fecha_inicio, fecha_fin, estado, observacion) " +
-                "VALUES (?,?,?,?,?,?,?,?)";
+                        String estado, String observacion) throws SQLException {
+        String query = "INSERT INTO plan_pagos (orden_trabajo_id, montototal, numerocuotas, montoporcuota, fechainicio, fechafin, estado, observacion, created_at, updated_at) " +
+                "VALUES (?,?,?,?, CURRENT_DATE, NULL, ?, ?, NOW(), NOW())";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setInt(1, ordenTrabajoId);
         ps.setDouble(2, montoTotal);
         ps.setInt(3, numeroCuotas);
         ps.setDouble(4, montoPorCuota);
-        ps.setString(5, fechaInicio);
-        ps.setString(6, fechaFin);
-        ps.setString(7, estado);
-        ps.setString(8, observacion);
+        ps.setString(5, estado);
+        ps.setString(6, observacion);
         if (ps.executeUpdate() == 0) throw new SQLException();
     }
 
     public void modificar(int id, String estado, String observacion) throws SQLException {
-        String query = "UPDATE planpago SET estado=?, observacion=? WHERE id=?";
+        String query = "UPDATE plan_pagos SET estado=?, observacion=?, fechafin = CASE WHEN ? = 'Completado' THEN CURRENT_DATE ELSE fechafin END, updated_at=NOW() WHERE id=?";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setString(1, estado);
         ps.setString(2, observacion);
-        ps.setInt(3, id);
+        ps.setString(3, estado);
+        ps.setInt(4, id);
         if (ps.executeUpdate() == 0) throw new SQLException();
     }
 
     public void eliminar(int id) throws SQLException {
-        String query = "DELETE FROM planpago WHERE id=?";
+        String query = "DELETE FROM plan_pagos WHERE id=?";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setInt(1, id);
         if (ps.executeUpdate() == 0) throw new SQLException();
@@ -62,19 +61,19 @@ public class DPlanPago {
 
     public List<String[]> listar() throws SQLException {
         List<String[]> planes = new ArrayList<>();
-        String query = "SELECT id, orden_trabajo_id, monto_total, numero_cuotas, " +
-                "monto_por_cuota, fecha_inicio, fecha_fin, estado, observacion FROM planpago";
+        String query = "SELECT id, orden_trabajo_id, montototal, numerocuotas, " +
+                "montoporcuota, fechainicio, fechafin, estado, observacion FROM plan_pagos WHERE deleted_at IS NULL";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ResultSet rs = ps.executeQuery();
         while (rs.next()) {
             String[] row = new String[HEADERS.length];
             row[0] = rs.getString("id");
             row[1] = rs.getString("orden_trabajo_id");
-            row[2] = rs.getString("monto_total");
-            row[3] = rs.getString("numero_cuotas");
-            row[4] = rs.getString("monto_por_cuota");
-            row[5] = rs.getString("fecha_inicio");
-            row[6] = rs.getString("fecha_fin");
+            row[2] = rs.getString("montototal");
+            row[3] = rs.getString("numerocuotas");
+            row[4] = rs.getString("montoporcuota");
+            row[5] = rs.getString("fechainicio");
+            row[6] = rs.getString("fechafin");
             row[7] = rs.getString("estado");
             row[8] = rs.getString("observacion");
             planes.add(row);
@@ -84,7 +83,7 @@ public class DPlanPago {
 
     public String[] ver(int id) throws SQLException {
         String[] row = null;
-        String query = "SELECT id, orden_trabajo_id, monto_total, numero_cuotas, monto_por_cuota, fecha_inicio, fecha_fin, estado, observacion FROM planpago WHERE id=?";
+        String query = "SELECT id, orden_trabajo_id, montototal, numerocuotas, montoporcuota, fechainicio, fechafin, estado, observacion FROM plan_pagos WHERE id=? AND deleted_at IS NULL";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ps.setInt(1, id);
         ResultSet rs = ps.executeQuery();
@@ -92,20 +91,41 @@ public class DPlanPago {
             row = new String[HEADERS.length];
             row[0] = rs.getString("id");
             row[1] = rs.getString("orden_trabajo_id");
-            row[2] = rs.getString("monto_total");
-            row[3] = rs.getString("numero_cuotas");
-            row[4] = rs.getString("monto_por_cuota");
-            row[5] = rs.getString("fecha_inicio");
-            row[6] = rs.getString("fecha_fin");
+            row[2] = rs.getString("montototal");
+            row[3] = rs.getString("numerocuotas");
+            row[4] = rs.getString("montoporcuota");
+            row[5] = rs.getString("fechainicio");
+            row[6] = rs.getString("fechafin");
             row[7] = rs.getString("estado");
             row[8] = rs.getString("observacion");
         }
         return row;
     }
 
+    public List<String[]> listarPagosPorPlan(int planId) throws SQLException {
+        List<String[]> pagos = new ArrayList<>();
+        String query = "SELECT id, plan_pago_id, numerocuota, monto, fechapago, metodopago, estado, referencia FROM pagos WHERE plan_pago_id=? AND deleted_at IS NULL ORDER BY numerocuota ASC";
+        PreparedStatement ps = connection.connect().prepareStatement(query);
+        ps.setInt(1, planId);
+        ResultSet rs = ps.executeQuery();
+        while (rs.next()) {
+            String[] row = new String[8];
+            row[0] = rs.getString("id");
+            row[1] = rs.getString("plan_pago_id");
+            row[2] = rs.getString("numerocuota");
+            row[3] = rs.getString("monto");
+            row[4] = rs.getString("fechapago");
+            row[5] = rs.getString("metodopago");
+            row[6] = rs.getString("estado");
+            row[7] = rs.getString("referencia");
+            pagos.add(row);
+        }
+        return pagos;
+    }
+
     public List<String[]> ayuda() throws SQLException {
         List<String[]> ayuda = new ArrayList<>();
-        ayuda.add(new String[]{String.valueOf(1), "Registrar PlanPago", "planpago agregar [orden_trabajo_id; monto_total; numero_cuotas; monto_por_cuota; fecha_inicio; fecha_fin; estado; observacion]"});
+        ayuda.add(new String[]{String.valueOf(1), "Registrar PlanPago", "planpago agregar [orden_trabajo_id; monto_total; numero_cuotas; monto_por_cuota; estado; observacion]"});
         ayuda.add(new String[]{String.valueOf(2), "Editar PlanPago", "planpago modificar [plan_id; estado; observacion]"});
         ayuda.add(new String[]{String.valueOf(3), "Eliminar PlanPago", "planpago eliminar [plan_id]"});
         ayuda.add(new String[]{String.valueOf(4), "Ver PlanPago", "planpago ver [plan_id]"});
@@ -115,7 +135,7 @@ public class DPlanPago {
 
     public ArrayList<String[]> listarGrafica() throws SQLException {
         ArrayList<String[]> datos = new ArrayList<>();
-        String query = "SELECT estado, COUNT(*) AS cantidad FROM planpago GROUP BY estado ORDER BY estado";
+        String query = "SELECT estado, COUNT(*) AS cantidad FROM plan_pagos WHERE deleted_at IS NULL GROUP BY estado ORDER BY estado";
         PreparedStatement ps = connection.connect().prepareStatement(query);
         ResultSet rs = ps.executeQuery();
         while (rs.next()) {

@@ -90,6 +90,55 @@ public class HtmlBuilder {
         return insertInHtml(html);
     }
 
+    public static String generateTwoTables(String title1, String[] headers1, List<String[]> data1, String title2, String[] headers2, List<String[]> data2) {
+        String tableHeadersHtml1 = "";
+        for (String header : headers1) {
+            tableHeadersHtml1 += "<th style=\"border: 1px solid #ddd; padding: 12px; background-color: #003366; color: #ffffff;\">" + header + "</th>";
+        }
+        String tableBodyHtml1 = "";
+        int rowNum1 = 0;
+        for (String[] element : data1) {
+            String rowColor = (rowNum1 % 2 == 0) ? "#f9f9f9" : "#ffffff";
+            tableBodyHtml1 += "<tr style=\"border: 1px solid #ddd; background-color: " + rowColor + ";\">";
+            for (String value : element) {
+                tableBodyHtml1 += "<td style=\"border: 1px solid #ddd; padding: 12px; color: #333;\">" + value + "</td>";
+            }
+            tableBodyHtml1 += "</tr>";
+            rowNum1++;
+        }
+        String tableHeadersHtml2 = "";
+        for (String header : headers2) {
+            tableHeadersHtml2 += "<th style=\"border: 1px solid #ddd; padding: 12px; background-color: #003366; color: #ffffff;\">" + header + "</th>";
+        }
+        String tableBodyHtml2 = "";
+        int rowNum2 = 0;
+        for (String[] element : data2) {
+            String rowColor = (rowNum2 % 2 == 0) ? "#f9f9f9" : "#ffffff";
+            tableBodyHtml2 += "<tr style=\"border: 1px solid #ddd; background-color: " + rowColor + ";\">";
+            for (String value : element) {
+                tableBodyHtml2 += "<td style=\"border: 1px solid #ddd; padding: 12px; color: #333;\">" + value + "</td>";
+            }
+            tableBodyHtml2 += "</tr>";
+            rowNum2++;
+        }
+        String logoHtml = "<img src=\"" + LOGO + "\" alt=\"Company Logo\" style=\"max-width: 400px; max-height: 200px;\">";
+        String html =
+                "<div style=\"max-width: 900px; margin: 0 auto; padding: 20px; background-color: #ffffff; border-radius: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);\">" +
+                        "<center>" + logoHtml + "</center>" +
+                        "<center><h2 style=\"color: #003366; margin-bottom: 10px;\">" + title1 + "</h2></center>" +
+                        "<table style=\"width: 100%; border-collapse: collapse; margin-bottom: 24px;\">" +
+                        "<thead style=\"background-color: #003366; color: #ffffff;\">" + tableHeadersHtml1 + "</thead>" +
+                        "<tbody>" + tableBodyHtml1 + "</tbody>" +
+                        "</table>" +
+                        "<center><h2 style=\"color: #003366; margin-bottom: 10px;\">" + title2 + "</h2></center>" +
+                        "<table style=\"width: 100%; border-collapse: collapse;\">" +
+                        "<thead style=\"background-color: #003366; color: #ffffff;\">" + tableHeadersHtml2 + "</thead>" +
+                        "<tbody>" + tableBodyHtml2 + "</tbody>" +
+                        "</table>" +
+                        "</div>";
+        return insertInHtml(html);
+    }
+
     public static String generateText(String[] args) {
         StringBuilder accumulatedHtml = new StringBuilder("<div style=\"border: 2px solid #003366; padding: 20px; background-color: #ffffff; color: #003366; border-radius: 8px; box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);\">"
                 + "<center><img src=\"" + LOGO + "\" alt=\"Logo\" style=\"width: 225px; height: 225px;\">"

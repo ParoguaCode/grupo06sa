@@ -28,7 +28,7 @@ public class DIncidencia {
 
     // GUARDAR
     public void guardar(int ordenTrabajoId, String estado, String descripcion) throws SQLException {
-    String query = "INSERT INTO Incidencia (descripcion, fecha, estado, orden_trabajo_id) VALUES (?, CURRENT_DATE, ?, ?)";
+    String query = "INSERT INTO incidencias (descripcion, fecha, estado, orden_trabajo_id, created_at, updated_at) VALUES (?, CURRENT_DATE, ?, ?, NOW(), NOW())";
 
         try (Connection conn = connection.connect()) {
             PreparedStatement ps = conn.prepareStatement(query);
@@ -37,7 +37,7 @@ public class DIncidencia {
             ps.setInt(3, ordenTrabajoId);
 
             if (ps.executeUpdate() == 0) {
-                throw new SQLException("No se insertó ninguna fila en Incidencia");
+                throw new SQLException("No se insertó ninguna fila en incidencias");
             }
 
             System.out.println("✔ Incidencia registrada correctamente");
@@ -50,7 +50,7 @@ public class DIncidencia {
 
     // MODIFICAR
     public void modificar(int id, String estado, String descripcion) throws SQLException {
-        String query = "UPDATE Incidencia SET estado=?, descripcion=? WHERE id=?";
+        String query = "UPDATE incidencias SET estado=?, descripcion=?, updated_at=NOW() WHERE id=?";
 
         try (Connection conn = connection.connect()) {
             PreparedStatement ps = conn.prepareStatement(query);
@@ -59,7 +59,7 @@ public class DIncidencia {
             ps.setInt(3, id);
 
             if (ps.executeUpdate() == 0) {
-                throw new SQLException("No se modificó ninguna fila en Incidencia");
+                throw new SQLException("No se modificó ninguna fila en incidencias");
             }
 
             System.out.println("✔ Incidencia modificada correctamente");
@@ -72,13 +72,13 @@ public class DIncidencia {
 
     // ELIMINAR
     public void eliminar(int id) throws SQLException {
-        String query = "DELETE FROM incidencia WHERE id=?";
+        String query = "DELETE FROM incidencias WHERE id=?";
         try (Connection conn = connection.connect()) {
             PreparedStatement ps = conn.prepareStatement(query);
             ps.setInt(1, id);
 
             if (ps.executeUpdate() == 0) {
-                throw new SQLException("No se eliminó ninguna fila en incidencia");
+                throw new SQLException("No se eliminó ninguna fila en incidencias");
             }
 
             System.out.println("✔ Incidencia eliminada correctamente");
@@ -92,15 +92,7 @@ public class DIncidencia {
     //LISTAR TODAS
     public List<String[]> listar() {
         List<String[]> incidencias = new ArrayList<>();
-        String query = """
-            SELECT i.id, i.orden_trabajo_id, i.fecha AS fecha, i.estado AS estado, i.descripcion AS descripcion,
-                   u1.nombre AS cliente, u2.nombre AS mecanico
-            FROM Incidencia i
-            JOIN OrdenTrabajo ot ON i.orden_trabajo_id = ot.id
-            JOIN Usuarios u1 ON ot.cliente_id = u1.id
-            JOIN Usuarios u2 ON ot.mecanico_id = u2.id
-            ORDER BY i.fecha DESC
-        """;
+        String query = "SELECT id, orden_trabajo_id, fecha, estado, descripcion FROM incidencias ORDER BY id DESC";
 
         try (Connection conn = connection.connect();
              PreparedStatement ps = conn.prepareStatement(query);
@@ -112,9 +104,7 @@ public class DIncidencia {
             String.valueOf(rs.getInt("orden_trabajo_id")),
             rs.getString("fecha"),
             rs.getString("estado"),
-            rs.getString("descripcion"),
-            rs.getString("cliente"),
-            rs.getString("mecanico")
+            rs.getString("descripcion")
         });
             }
 
@@ -128,12 +118,7 @@ public class DIncidencia {
     //LISTAR POR ORDEN
     public List<String[]> listarPorOrden(int ordenId) {
         List<String[]> incidencias = new ArrayList<>();
-        String query = """
-            SELECT id, fecha AS fecha, estado AS estado, descripcion AS descripcion
-            FROM Incidencia
-            WHERE orden_trabajo_id = ?
-            ORDER BY fecha DESC
-        """;
+        String query = "SELECT id, fecha, estado, descripcion FROM incidencias WHERE orden_trabajo_id = ? ORDER BY fecha DESC";
 
         try (Connection conn = connection.connect()) {
             PreparedStatement ps = conn.prepareStatement(query);
@@ -159,7 +144,7 @@ public class DIncidencia {
     // VER UNA INCIDENCIA
     public String[] ver(int id) {
         String[] incidencia = null;
-    String query = "SELECT id, orden_trabajo_id, fecha AS fecha, estado AS estado, descripcion AS descripcion FROM Incidencia WHERE id=?";
+    String query = "SELECT id, orden_trabajo_id, fecha, estado, descripcion FROM incidencias WHERE id=?";
 
         try (Connection conn = connection.connect()) {
             PreparedStatement ps = conn.prepareStatement(query);

@@ -16,7 +16,6 @@ public class BIncidencia {
 
     // GUARDAR
     public void guardar(List<String> parametros) throws SQLException {
-        // [orden_trabajo_id, tipo, observacion]
         dIncidencia.guardar(
                 Integer.parseInt(parametros.get(0)),
                 parametros.get(1),
@@ -27,7 +26,6 @@ public class BIncidencia {
 
     // MODIFICAR
     public void modificar(List<String> parametros) throws SQLException {
-        // [id, tipo, observacion]
         dIncidencia.modificar(
                 Integer.parseInt(parametros.get(0)),
                 parametros.get(1),
@@ -67,6 +65,14 @@ public class BIncidencia {
     }
 
     public Object ayuda() {
-        return null;
+        List<String[]> r = null;
+        try {
+            r = dIncidencia.ayuda();
+        } catch (SQLException e) {
+            return null;
+        } finally {
+            dIncidencia.desconectar();
+        }
+        return r;
     }
 }

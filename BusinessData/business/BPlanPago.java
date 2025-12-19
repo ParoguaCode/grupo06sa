@@ -16,11 +16,9 @@ public class BPlanPago {
         double montoTotal = Double.parseDouble(parametros.get(1));
         int numeroCuotas = Integer.parseInt(parametros.get(2));
         double montoPorCuota = Double.parseDouble(parametros.get(3));
-        String fechaInicio = parametros.get(4);
-        String fechaFin = parametros.get(5);
-        String estado = parametros.get(6);
-        String observacion = parametros.get(7);
-        dPlanPago.guardar(ordenTrabajoId, montoTotal, numeroCuotas, montoPorCuota, fechaInicio, fechaFin, estado, observacion);
+        String estado = parametros.get(4);
+        String observacion = parametros.get(5);
+        dPlanPago.guardar(ordenTrabajoId, montoTotal, numeroCuotas, montoPorCuota, estado, observacion);
         dPlanPago.desconectar();
     }
 
@@ -48,6 +46,12 @@ public class BPlanPago {
         planes.add(dPlanPago.ver(Integer.parseInt(parametros.get(0))));
         dPlanPago.desconectar();
         return planes;
+    }
+
+    public ArrayList<String[]> listarPagosPorPlan(java.util.List<String> parametros) throws SQLException {
+        ArrayList<String[]> pagos = (ArrayList<String[]>) dPlanPago.listarPagosPorPlan(Integer.parseInt(parametros.get(0)));
+        dPlanPago.desconectar();
+        return pagos;
     }
 
     public java.util.List<String[]> ayuda() throws SQLException {

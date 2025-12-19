@@ -23,7 +23,19 @@ public class FacturaValidator {
     }
 
     private boolean pagoExisteEnBD(int pagoId) {
-        String q = "SELECT COUNT(*) FROM pago WHERE id = ?";
+        String q = "SELECT COUNT(*) FROM pagos WHERE id = ?";
+        try (PreparedStatement ps = connection.connect().prepareStatement(q)) {
+            ps.setInt(1, pagoId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next() && rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            return false;
+        }
+    }
+
+    private boolean facturaExisteParaPago(int pagoId) {
+        String q = "SELECT COUNT(*) FROM facturas WHERE pago_id = ? AND deleted_at IS NULL";
         try (PreparedStatement ps = connection.connect().prepareStatement(q)) {
             ps.setInt(1, pagoId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -55,17 +67,16 @@ public class FacturaValidator {
     }
 
     public void validarParametrosAgregar(List<String> p) {
-        if (p.size() != 6) {
-            throw new IllegalArgumentException("Se requieren 6 parámetros: [pago_id; numero_factura; monto_total; descripcion; estado; nro_autorizacion]");
+        if (p.size() != 4) {
+            throw new IllegalArgumentException("Se requieren 4 parámetros: [pago_id; numero_factura; nro_autorizacion; descripcion]");
         }
         int pagoId;
         try { pagoId = Integer.parseInt(p.get(0)); } catch (NumberFormatException e) { throw new IllegalArgumentException("pago_id debe ser entero"); }
         if (!pagoExisteEnBD(pagoId)) throw new IllegalArgumentException("El pago especificado no existe");
+        if (facturaExisteParaPago(pagoId)) throw new IllegalArgumentException("Ya se emitió factura de este pago");
         if (!validarNumeroFactura(p.get(1))) throw new IllegalArgumentException("numero_factura inválido (no vacío, <=20)");
-        if (!validarMonto(p.get(2))) throw new IllegalArgumentException("monto_total no válido");
+        if (!validarAutorizacion(p.get(2))) throw new IllegalArgumentException("nro_autorizacion demasiado largo (<=50)");
         if (!validarDescripcion(p.get(3))) throw new IllegalArgumentException("descripcion demasiado larga (<=255)");
-        if (!validarEstado(p.get(4))) throw new IllegalArgumentException("estado inválido (Emitida, Anulada)");
-        if (!validarAutorizacion(p.get(5))) throw new IllegalArgumentException("nro_autorizacion demasiado largo (<=50)");
     }
 
     public void validarParametrosModificar(List<String> p) {

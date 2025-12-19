@@ -319,7 +319,15 @@ public class DOrdenTrabajo {
 
     public List<String[]> listarGraficaIngresosPorMes() throws SQLException {
         List<String[]> datos = new ArrayList<>();
-        String query = "SELECT TO_CHAR(fechainicio, 'YYYY-MM') AS mes, SUM(total) AS total_mes FROM orden_trabajos WHERE estado = 'terminado' GROUP BY TO_CHAR(fechainicio, 'YYYY-MM') ORDER BY mes";
+        String query = """
+            SELECT 
+                TO_CHAR(date_trunc('month', COALESCE(fechafin::timestamp, updated_at, fechainicio::timestamp)), 'YYYY-MM') AS mes,
+                SUM(COALESCE(total, 0)) AS total_mes
+            FROM orden_trabajos
+            WHERE LOWER(TRIM(estado)) = 'terminado'
+            GROUP BY date_trunc('month', COALESCE(fechafin::timestamp, updated_at, fechainicio::timestamp))
+            ORDER BY date_trunc('month', COALESCE(fechafin::timestamp, updated_at, fechainicio::timestamp))
+        """;
         try (Connection conn = connection.connect(); PreparedStatement ps = conn.prepareStatement(query); ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 datos.add(new String[]{rs.getString("mes"), rs.getString("total_mes")});

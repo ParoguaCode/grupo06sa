@@ -44,6 +44,12 @@ public class BOrdenTrabajoServicio {
         return r;
     }
 
+    public ArrayList<String[]> listarPorOrden(List<String> p) {
+        ArrayList<String[]> r = (ArrayList<String[]>) d.listarPorOrden(Integer.parseInt(p.get(0)));
+        d.desconectar();
+        return r;
+    }
+
     public ArrayList<String[]> ver(List<String> p) {
         ArrayList<String[]> r = new ArrayList<>();
         r.add(d.ver(Integer.parseInt(p.get(0))));

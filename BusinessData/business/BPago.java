@@ -23,13 +23,10 @@ public class BPago {
     
     public void guardar(List<String> parametros) throws SQLException, ParseException {
         int planPagoId = Integer.parseInt(parametros.get(0));
-        int numeroCuota = Integer.parseInt(parametros.get(1));
-        double monto = Double.parseDouble(parametros.get(2));
-        String fechaPago = parametros.get(3);
-        String metodoPago = parametros.get(4);
-        String estado = parametros.get(5);
-        String referencia = parametros.get(6);
-        dPago.guardar(planPagoId, numeroCuota, monto, fechaPago, metodoPago, estado, referencia);
+        double monto = Double.parseDouble(parametros.get(1));
+        String metodoPago = parametros.get(2);
+        String referencia = parametros.get(3);
+        dPago.guardar(planPagoId, monto, metodoPago, referencia);
         dPago.desconectar();
     }
 

@@ -24,7 +24,7 @@ public class IncidenciaValidator {
     }
 
     public boolean ordenExisteEnBD(int ordenId) {
-        String query = "SELECT COUNT(*) FROM OrdenTrabajo WHERE id = ?";
+        String query = "SELECT COUNT(*) FROM orden_trabajos WHERE id = ?";
         try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
             ps.setInt(1, ordenId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -36,17 +36,17 @@ public class IncidenciaValidator {
         return false;
     }
 
-    public static boolean validarTipo(String tipo) {
-        // Aceptar estados/tipos no vacíos y con longitud razonable
-        return tipo != null && !tipo.trim().isEmpty() && tipo.length() <= 50;
+    public static boolean validarEstado(String estado) {
+        if (estado == null) return false;
+        String v = estado.trim().toLowerCase();
+        return v.equals("registrada") || v.equals("en revisión") || v.equals("resuelta");
     }
 
-    public static boolean validarObservacion(String observacion) {
-        return observacion != null && observacion.length() <= 500;
+    public static boolean validarDescripcion(String descripcion) {
+        return descripcion != null && !descripcion.trim().isEmpty() && descripcion.length() <= 255;
     }
 
-    public static void validarParametrosIncidencia(List<String> parametros) {
-        // Esperados: [orden_trabajo_id, tipo, observacion]
+    public static void validarAgregar(List<String> parametros) {
         if (parametros == null || parametros.size() != 3) {
             throw new IllegalArgumentException("Número de parámetros inválido para INCIDENCIA");
         }
@@ -58,12 +58,24 @@ public class IncidenciaValidator {
             throw new IllegalArgumentException("Orden de trabajo no válida o inexistente");
         }
 
-        if (!validarTipo(parametros.get(1))) {
-            throw new IllegalArgumentException("Tipo de incidencia inválido (debe ser demora, ajuste, material u observacion)");
+        if (!validarEstado(parametros.get(1))) {
+            throw new IllegalArgumentException("Estado de incidencia inválido (registrada, en revisión, resuelta)");
         }
 
-        if (!validarObservacion(parametros.get(2))) {
-            throw new IllegalArgumentException("Texto de observación demasiado largo o vacío");
+        if (!validarDescripcion(parametros.get(2))) {
+            throw new IllegalArgumentException("Descripción demasiado larga o vacía");
+        }
+    }
+
+    public static void validarModificar(List<String> parametros) {
+        if (parametros == null || parametros.size() != 2) {
+            throw new IllegalArgumentException("Número de parámetros inválido para INCIDENCIA");
+        }
+        if (!validarEstado(parametros.get(0))) {
+            throw new IllegalArgumentException("Estado de incidencia inválido (registrada, en revisión, resuelta)");
+        }
+        if (!validarDescripcion(parametros.get(1))) {
+            throw new IllegalArgumentException("Descripción demasiado larga o vacía");
         }
     }
 }

@@ -14,12 +14,10 @@ public class BFactura {
 
     public void guardar(List<String> p) throws SQLException {
         int pagoId = Integer.parseInt(p.get(0));
-        String numero = p.get(1);
-        double monto = Double.parseDouble(p.get(2));
+        String numeroFactura = p.get(1);
+        String nroAutorizacion = p.get(2);
         String descripcion = p.get(3);
-        String estado = p.get(4);
-        String autorizacion = p.get(5);
-        dFactura.guardar(pagoId, numero, monto, descripcion, estado, autorizacion);
+        dFactura.guardar(pagoId, numeroFactura, nroAutorizacion, descripcion);
         dFactura.desconectar();
     }
 

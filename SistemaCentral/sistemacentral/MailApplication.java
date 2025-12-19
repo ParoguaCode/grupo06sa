@@ -522,9 +522,11 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                     simpleNotifySuccess(event.getSender(), "Plan de pago eliminado correctamente");
                 }
                 case Token.VER -> {
-                    bplanpago.ver(event.getParams());
-                    tableNotifySuccess(event.getSender(), "Plan de pago", DPlanPago.HEADERS,
-                            bplanpago.ver(event.getParams()));
+                    java.util.ArrayList<String[]> plan = bplanpago.ver(event.getParams());
+                    java.util.ArrayList<String[]> pagosPlan = bplanpago.listarPagosPorPlan(event.getParams());
+                    String html = HtmlBuilder.generateTwoTables("Plan de pago", DPlanPago.HEADERS, plan, "Pagos del plan", DPago.HEADERS, pagosPlan);
+                    Email emailObject = new Email(event.getSender(), Email.SUBJECT, html);
+                    sendEmail(emailObject);
                 }
                 case Token.GET -> {
                     bplanpago.listar();
@@ -555,14 +557,14 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
         try {
             switch (event.getAction()) {
                 case Token.ADD -> {
-                    IncidenciaValidator.validarParametrosIncidencia(event.getParams());
+                    IncidenciaValidator.validarAgregar(event.getParams());
                     bincidencia.guardar(event.getParams());
                     simpleNotifySuccess(event.getSender(), "Incidencia registrada correctamente.");
                 }
                 case Token.MODIFY -> {
                     List<String> paramsValidation = new ArrayList<>(event.getParams());
                     paramsValidation.removeFirst();
-                    IncidenciaValidator.validarParametrosIncidencia(paramsValidation);
+                    IncidenciaValidator.validarModificar(paramsValidation);
                     bincidencia.modificar(event.getParams());
                     simpleNotifySuccess(event.getSender(), "Incidencia modificada correctamente.");
                 }
@@ -617,9 +619,11 @@ public class MailApplication implements IEmailEventListener, ITokenEventListener
                             bordentrabajo.listar());
                 }
                 case Token.VER -> {
-                    bordentrabajo.ver(event.getParams());
-                    tableNotifySuccess(event.getSender(), "Orden de trabajo", DOrdenTrabajo.HEADERS,
-                            bordentrabajo.ver(event.getParams()));
+                    ArrayList<String[]> orden = bordentrabajo.ver(event.getParams());
+                    ArrayList<String[]> servicios = bordenTrabajoServicio.listarPorOrden(event.getParams());
+                    String html = HtmlBuilder.generateTwoTables("Orden de trabajo", DOrdenTrabajo.HEADERS, orden, "Servicios de la orden", DOrdenTrabajoServicio.HEADERS, servicios);
+                    Email emailObject = new Email(event.getSender(), Email.SUBJECT, html);
+                    sendEmail(emailObject);
                 }
                 case Token.GRAFICA -> {
                     List<String> params = event.getParams();

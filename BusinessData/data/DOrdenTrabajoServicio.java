@@ -164,6 +164,29 @@ public class DOrdenTrabajoServicio {
         return filas;
     }
 
+    public List<String[]> listarPorOrden(int ordenId) {
+        List<String[]> filas = new ArrayList<>();
+        String query = "SELECT ots.id, ots.orden_trabajo_id, s.nombre AS servicio, ots.cantidad, ots.precio, ots.subtotal FROM orden_trabajo_servicios ots JOIN servicios s ON ots.servicio_id = s.id WHERE ots.orden_trabajo_id = ? ORDER BY ots.id ASC";
+        try (PreparedStatement ps = connection.connect().prepareStatement(query)) {
+            ps.setInt(1, ordenId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    filas.add(new String[]{
+                            String.valueOf(rs.getInt("id")),
+                            String.valueOf(rs.getInt("orden_trabajo_id")),
+                            rs.getString("servicio"),
+                            String.valueOf(rs.getInt("cantidad")),
+                            String.valueOf(rs.getDouble("precio")),
+                            String.valueOf(rs.getDouble("subtotal"))
+                    });
+                }
+            }
+        } catch (SQLException ex) {
+            Logger.getLogger(DOrdenTrabajoServicio.class.getName()).log(Level.SEVERE, "Error al listar ots por orden", ex);
+        }
+        return filas;
+    }
+
     public String[] ver(int id) {
         String[] fila = null;
         String query = "SELECT ots.id, ots.orden_trabajo_id, s.nombre AS servicio, ots.cantidad, ots.precio, ots.subtotal FROM orden_trabajo_servicios ots JOIN servicios s ON ots.servicio_id = s.id WHERE ots.id = ?";
